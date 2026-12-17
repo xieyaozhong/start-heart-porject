@@ -1,7 +1,7 @@
 "use client";
 
 import { planetProfile } from "./worldProfile";
-import { worldBuilder } from "./planetMaterial";
+import { progressiveAtlas, worldBuilder } from "./planetMaterial";
 import { atlasPath } from "./deployment";
 import { eccentricityFor, orbitalPhase } from "./ephemeris";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -434,18 +434,14 @@ export default function CelestialExplorer3D({ system, initialPlanetId, ownerLabe
     let orbitalDust: THREE.Points | undefined;
     let mutualOrbitGroup: THREE.Group | undefined;
     let doublePlanetBridge: THREE.Line | undefined;
-    const manager=new THREE.LoadingManager();
-    let alive=true, pending=false, failed=false;
-    const fallback=()=>{
-      if(alive){failed=true;setWebglError(true);}
+    let failed=false;
+    renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
+      console.error("Model shader error",gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertex),gl.getShaderInfoLog(fragment));
+      failed=true;
+      setWebglError(true);
     };
-    manager.onStart=()=>{pending=true};
-    manager.onLoad=()=>{pending=false};
-    manager.onError=fallback;
-    renderer.debug.onShaderError=fallback;
-    const photosphere=view==="planet"?null:new THREE.TextureLoader(manager).load(atlasPath+"sun.jpg");
-    const worlds=worldBuilder(view==="planet",lowPower,binarySystem||tripleSystem,tripleSystem,manager);
-    const timeout=window.setTimeout(()=>{if(pending)fallback()},15000);
+    const photosphere=view==="planet"?null:progressiveAtlas("sun.jpg");
+    const worlds=worldBuilder(view==="planet",lowPower,binarySystem||tripleSystem,tripleSystem);
 
     if (view === "planet") {
       camera.position.set(0, 0.12, compact ? 6.4 : 5.15);
@@ -624,7 +620,7 @@ export default function CelestialExplorer3D({ system, initialPlanetId, ownerLabe
     const animate = (frameAt = 0) => {
       animationFrame = requestAnimationFrame(animate);
       if(failed){cancelAnimationFrame(animationFrame);return;}
-      if (pending || !sceneVisible || document.hidden || frameAt - previousFrameAt < targetFrameMs) return;
+      if (!sceneVisible || document.hidden || frameAt - previousFrameAt < targetFrameMs) return;
       const delta = Math.min((frameAt-previousFrameAt)/1000,0.05);
       previousFrameAt = frameAt;
       const autoMotion = !pausedRef.current;
@@ -706,8 +702,6 @@ export default function CelestialExplorer3D({ system, initialPlanetId, ownerLabe
     animate();
 
     return () => {
-      alive=false;
-      window.clearTimeout(timeout);
       cancelAnimationFrame(animationFrame);
       observer.disconnect();
       visibilityObserver.disconnect();

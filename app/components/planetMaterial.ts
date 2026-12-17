@@ -151,13 +151,54 @@ void main(){
 const skies: Record<WorldKind,number>={bands:0xc0baff,ice:0xa7d4ff,magma:0xf45931,ocean:0x488eff,basalt:0xffbb87};
 const airDensity: Record<WorldKind,number>={bands:.4,ice:.48,magma:.38,ocean:1.12,basalt:.21};
 
-export function worldBuilder(close:boolean, compact:boolean, companions:boolean, triple:boolean, manager:THREE.LoadingManager) {
+// Give the shader a usable field on frame one. A slow CDN must never block
+// the orbit clock, camera, or an unrelated planet's surface.
+export function progressiveAtlas(file:string) {
+  const ring=file==="saturn_ring_alpha.png";
+  const canvas=document.createElement("canvas");
+  canvas.width=128; canvas.height=64;
+  const ctx=canvas.getContext("2d")!;
+  const field=ctx.createImageData(128,64);
+  for(let i=0;i<128*64;i++) {
+    const x=i%128, y=i>>7;
+    const wave=Math.sin(x*Math.PI/16+Math.sin(y*.3)*2)+Math.cos(y*.42+x*Math.PI/32);
+    const h=file.startsWith("bands") ? Math.sin(y*1.07+.55*wave) : wave*.55;
+    field.data.set([128+55*h,128+45*h,74+64*h,ring?140+80*Math.sin(x*.6):255],i*4);
+  }
+  ctx.putImageData(field,0,0);
+  const tex:THREE.Texture=new THREE.CanvasTexture(canvas);
+  let quality=0;
+  const images:HTMLImageElement[]=[];
+  const cancel=()=>{for(const image of images) image.onload=null;};
+  const request=(name:string,level:number)=>{
+    const img=new Image();
+    img.decoding="async";
+    img.onload=()=>{
+      if(quality>=level)return;
+      quality=level;
+      // WebGL storage is immutable: release it before changing image dimensions.
+      tex.removeEventListener("dispose",cancel);
+      tex.dispose();
+      tex.addEventListener("dispose",cancel);
+      tex.image=img;
+      tex.needsUpdate=true;
+    };
+    img.src=atlasPath+name;
+    images.push(img);
+  };
+  if(file.endsWith("-relief.webp"))request(file.replace("-relief","-orbit"),1);
+  if(file==="earth_clouds.jpg")request("weather-orbit.webp",1);
+  request(file,2);
+  tex.addEventListener("dispose",cancel);
+  return tex;
+}
+
+export function worldBuilder(close:boolean, compact:boolean, companions:boolean, triple:boolean) {
   const pool=new Map<string,THREE.Texture>();
-  const loader=new THREE.TextureLoader(manager);
   const texture=(file:string)=>{
     let tex=pool.get(file);
     if(!tex) {
-      tex=loader.load(atlasPath+file);
+      tex=progressiveAtlas(file);
       tex.wrapS=file==="saturn_ring_alpha.png" ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
       tex.anisotropy=close ? 4 : 1;
       pool.set(file,tex);
