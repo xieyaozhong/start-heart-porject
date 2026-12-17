@@ -1,3 +1,4 @@
+import SiteHeader from "../components/SiteHeader";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -59,11 +60,7 @@ export default function ResourcesPage() {
   const count = groups.reduce((total, group) => total + group.organizations.length, 0);
   return (
     <main className="resources-page public-site">
-      <header className="site-header resources-header">
-        <a className="brand" href="/"><span className="brand-sigil">N</span><span><b>NOCTUA</b><small>CELESTIAL RESEARCH LAB</small></span></a>
-        <nav><a href="/#solar-system">Solar System</a><a href="/#observatory">Candidate Systems</a><a href="/#registry">Private Registry</a><a href="/guide">How It Works</a><a className="active" href="/resources">Institutions</a></nav>
-        <a className="holder-header-action" href="/?registry=NOR-DEMO2026">HOLDER ACCESS ↗</a>
-      </header>
+      <SiteHeader current="resources"/>
 
       <section className="resources-hero">
         <div className="resources-kicker"><span /> AUTHORITY DIRECTORY / VERIFIED DESTINATIONS</div>

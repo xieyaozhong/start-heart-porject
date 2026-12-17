@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import "./experience.css";
 
+import "./atlas.css";
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
   const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "noctua.local";

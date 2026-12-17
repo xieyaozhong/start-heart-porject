@@ -1,5 +1,6 @@
 "use client";
 
+import SiteHeader from "../components/SiteHeader";
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
 type GuideSystem = {
@@ -83,11 +84,7 @@ export default function GuidePage() {
   }
 
   return <main className="guide-page public-site">
-    <header className="site-header resources-header">
-      <a className="brand" href="/"><span className="brand-sigil">N</span><span><b>NOCTUA</b><small>CELESTIAL RESEARCH LAB</small></span></a>
-      <nav><a href="/#solar-system">Solar System</a><a href="/#observatory">Candidate Systems</a><a href="/#registry">Private Registry</a><a className="active" href="/guide">How It Works</a><a href="/resources">Institutions</a></nav>
-      <a className="holder-header-action" href="/?registry=NOR-DEMO2026">HOLDER ACCESS ↗</a>
-    </header>
+    <SiteHeader current="guide"/>
 
     <section className="guide-hero">
       <p className="eyebrow">DISCOVERY / DEVOTION / CONTINUITY</p>

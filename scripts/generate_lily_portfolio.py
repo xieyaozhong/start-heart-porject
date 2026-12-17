@@ -50,6 +50,7 @@ REGISTRY = "NOCTUA-LILY-0724"
 SYSTEM_ID = "SYS-LC-2026"
 DESIGNATION = "NOCTUA-LILY-0724"
 PRIVATE_NAME = "Lilium Aeternum"
+CERTIFICATE_NUMBER = REGISTRY
 GIFT_URL = "https://noctua-celestial-lab.yao1230.chatgpt.site/gift/lily-chen"
 
 
@@ -74,6 +75,31 @@ COMPANY_SCRIPT = register_script_font(
     "NoctuaCompanyScript",
     [Path("C:/Windows/Fonts/ITCEDSCR.TTF"), Path("C:/Windows/Fonts/BRUSHSCI.TTF")],
     "Times-Italic",
+)
+ARCHIVE_SERIF = register_script_font(
+    "NoctuaArchiveSerif",
+    [Path("C:/Windows/Fonts/GARA.TTF")],
+    "Times-Roman",
+)
+ARCHIVE_SERIF_BOLD = register_script_font(
+    "NoctuaArchiveSerifBold",
+    [Path("C:/Windows/Fonts/GARABD.TTF")],
+    "Times-Bold",
+)
+ARCHIVE_SERIF_ITALIC = register_script_font(
+    "NoctuaArchiveSerifItalic",
+    [Path("C:/Windows/Fonts/GARAIT.TTF")],
+    "Times-Italic",
+)
+ARCHIVE_SANS = register_script_font(
+    "NoctuaArchiveSans",
+    [Path("C:/Windows/Fonts/calibri.ttf")],
+    "Helvetica",
+)
+ARCHIVE_SANS_BOLD = register_script_font(
+    "NoctuaArchiveSansBold",
+    [Path("C:/Windows/Fonts/calibrib.ttf")],
+    "Helvetica-Bold",
 )
 
 
@@ -173,6 +199,91 @@ def draw_corner_ornament(c: canvas.Canvas, x: float, y: float, sx: int, sy: int)
     c.line(x + sx * 2.5 * mm, y + sy * 2.5 * mm, x + sx * 11 * mm, y + sy * 2.5 * mm)
     c.line(x + sx * 2.5 * mm, y + sy * 2.5 * mm, x + sx * 2.5 * mm, y + sy * 11 * mm)
     c.circle(x + sx * 2.5 * mm, y + sy * 2.5 * mm, 1.35, fill=1, stroke=0)
+    c.restoreState()
+
+
+def draw_foil_frame(c: canvas.Canvas, x: float, y: float, frame_width: float, frame_height: float) -> None:
+    """Build a restrained three-tone foil border without claiming official authority."""
+    c.saveState()
+    c.setStrokeColor(colors.HexColor("#76501f"))
+    c.setLineWidth(2.5)
+    c.rect(x, y, frame_width, frame_height, fill=0, stroke=1)
+    c.setStrokeColor(colors.HexColor("#c58d39"))
+    c.setLineWidth(0.9)
+    c.rect(x + 1.15, y + 1.15, frame_width - 2.3, frame_height - 2.3, fill=0, stroke=1)
+    c.setStrokeColor(colors.HexColor("#fff0ba"))
+    c.setLineWidth(0.28)
+    c.rect(x + 2.25, y + 2.25, frame_width - 4.5, frame_height - 4.5, fill=0, stroke=1)
+    c.restoreState()
+
+
+def draw_private_archive_seal(c: canvas.Canvas, x: float, y: float, radius: float) -> None:
+    """Draw a private-archive medallion whose wording cannot be read as state certification."""
+    c.saveState()
+    for index in range(36):
+        angle = 2 * pi * index / 36
+        inner = radius * 0.89
+        outer = radius * (1.13 if index % 2 == 0 else 1.06)
+        c.setStrokeColor(colors.HexColor("#8a5e24") if index % 2 else colors.HexColor("#e0b25b"))
+        c.setLineWidth(0.65)
+        c.line(x + cos(angle) * inner, y + sin(angle) * inner, x + cos(angle) * outer, y + sin(angle) * outer)
+
+    c.setFillColor(colors.HexColor("#96682a"))
+    c.setStrokeColor(colors.HexColor("#fff0b7"))
+    c.setLineWidth(0.75)
+    c.circle(x, y, radius, fill=1, stroke=1)
+    c.setFillColor(colors.HexColor("#ddb15b"))
+    c.circle(x, y, radius * 0.88, fill=1, stroke=0)
+    c.setFillColor(NAVY)
+    c.setStrokeColor(colors.HexColor("#ffe8a3"))
+    c.setLineWidth(0.7)
+    c.circle(x, y, radius * 0.69, fill=1, stroke=1)
+    c.setStrokeColor(colors.HexColor("#b57a2d"))
+    c.setLineWidth(0.45)
+    c.circle(x, y, radius * 0.54, fill=0, stroke=1)
+
+    c.setStrokeColor(colors.HexColor("#c79542"))
+    c.setLineWidth(0.38)
+    c.ellipse(x - radius * 0.43, y - radius * 0.15, x + radius * 0.43, y + radius * 0.15, fill=0, stroke=1)
+    c.ellipse(x - radius * 0.34, y - radius * 0.23, x + radius * 0.34, y + radius * 0.23, fill=0, stroke=1)
+    c.setFillColor(colors.HexColor("#fff0b1"))
+    c.setFont(ARCHIVE_SERIF_ITALIC, 19)
+    c.drawCentredString(x, y - 2.1 * mm, "N")
+    c.setFont(ARCHIVE_SANS_BOLD, 4.15)
+    c.drawCentredString(x, y + radius * 0.76, "NOCTUA PRIVATE ARCHIVE")
+    c.drawCentredString(x, y - radius * 0.83, "COLLECTOR COPY 01 / 01")
+    c.restoreState()
+
+
+def draw_certificate_watermark(c: canvas.Canvas, width: float, height: float) -> None:
+    """Add an understated celestial chart that survives print without competing with the text."""
+    cx, cy = 146 * mm, 119 * mm
+    c.saveState()
+    c.setStrokeColor(colors.HexColor("#9f782f"))
+    c.setFillColor(colors.HexColor("#9f782f"))
+    c.setStrokeAlpha(0.032)
+    c.setFillAlpha(0.052)
+    c.setLineWidth(0.38)
+    for rx, ry, angle in ((54, 18, 9), (42, 27, -17), (30, 13, 31)):
+        c.saveState()
+        c.translate(cx, cy)
+        c.rotate(angle)
+        c.ellipse(-rx * mm, -ry * mm, rx * mm, ry * mm, fill=0, stroke=1)
+        c.restoreState()
+    c.circle(cx, cy, 4.2 * mm, fill=0, stroke=1)
+
+    points = [
+        (28, 163), (46, 174), (71, 158), (96, 179), (124, 166), (149, 182),
+        (169, 161), (194, 176), (220, 162), (248, 178), (270, 159),
+        (35, 111), (58, 129), (84, 108), (115, 132), (142, 106),
+        (171, 128), (204, 108), (236, 132), (263, 112),
+    ]
+    for px, py in points:
+        c.circle(px * mm, py * mm, 0.52 * mm, fill=1, stroke=0)
+    for first, second in ((11, 12), (12, 14), (14, 16), (16, 18), (18, 19)):
+        x1, y1 = points[first]
+        x2, y2 = points[second]
+        c.line(x1 * mm, y1 * mm, x2 * mm, y2 * mm)
     c.restoreState()
 
 
@@ -490,7 +601,7 @@ def create_research_dossier(path: Path) -> None:
             ["Parameter", "Adopted value", "Status"],
             ["Spectral class", "F8V", "Model prior"],
             ["Mass", "1.11 M_sun", "Model prior"],
-            ["Radius", "1.18 R_sun", "Model prior"],
+            ["Radius", "1.12 R_sun", "Stefan-Boltzmann-consistent prior"],
             ["Effective temperature", "6,260 K", "Model prior"],
             ["Luminosity", "1.72 L_sun", "Model prior"],
             ["Age", "3.2 billion years", "Illustrative estimate"],
@@ -571,118 +682,169 @@ def create_research_dossier(path: Path) -> None:
 
 
 def create_refined_certificate(path: Path) -> None:
-    """Create a restrained, single-page archival certificate."""
+    """Create a museum-style, one-of-one private archival certificate."""
     page_size = landscape(A4)
     width, height = page_size
     c = canvas.Canvas(str(path), pagesize=page_size)
     c.setTitle("Lilium Aeternum - Private Celestial Dedication for Lily Chen")
     c.setAuthor("NOCTUA Celestial Research Lab")
 
-    c.setFillColor(IVORY)
+    # A dark book-cloth edge and an inset warm paper field create a physical
+    # collectible impression when printed, without relying on a photographic frame.
+    c.setFillColor(DEEP_NAVY)
     c.rect(0, 0, width, height, fill=1, stroke=0)
-    art_width = 75 * mm
-    c.drawImage(str(EDITORIAL_IMAGE_PATH), 0, 0, width=art_width, height=height, preserveAspectRatio=False, mask="auto")
+    c.setFillColor(colors.HexColor("#f6f0e4"))
+    c.rect(5.5 * mm, 5.5 * mm, width - 11 * mm, height - 11 * mm, fill=1, stroke=0)
+    draw_certificate_watermark(c, width, height)
+    draw_foil_frame(c, 9.5 * mm, 9.5 * mm, width - 19 * mm, height - 19 * mm)
+    c.setStrokeColor(colors.HexColor("#b49763"))
+    c.setLineWidth(0.35)
+    c.rect(12.5 * mm, 12.5 * mm, width - 25 * mm, height - 25 * mm, fill=0, stroke=1)
+    draw_corner_ornament(c, 14 * mm, 14 * mm, 1, 1)
+    draw_corner_ornament(c, width - 14 * mm, 14 * mm, -1, 1)
+    draw_corner_ornament(c, 14 * mm, height - 14 * mm, 1, -1)
+    draw_corner_ornament(c, width - 14 * mm, height - 14 * mm, -1, -1)
 
-    c.setStrokeColor(GOLD)
-    c.setLineWidth(0.7)
-    c.line(art_width, 12 * mm, art_width, height - 12 * mm)
-    c.setFillColor(IVORY)
-    c.setFont("Helvetica-Bold", 9)
-    c.drawString(13 * mm, height - 19 * mm, "NOCTUA")
-    c.setFont("Helvetica", 5.8)
-    c.drawString(13 * mm, height - 25 * mm, "PRIVATE CELESTIAL ARCHIVE")
-    c.setFillColor(colors.HexColor("#d9c7a5"))
-    c.setFont("Times-Italic", 19)
-    c.drawString(13 * mm, 25 * mm, "Lilium Aeternum")
-    c.setFont("Helvetica", 5.6)
-    c.drawString(13 * mm, 18 * mm, "AN ARTIST'S IMPRESSION / NOT OBSERVATIONAL IMAGERY")
-
-    left = 92 * mm
-    right = width - 17 * mm
+    left = 22 * mm
+    right = width - 22 * mm
     content_width = right - left
-    c.setFillColor(GOLD)
-    c.setFont("Helvetica-Bold", 6.4)
-    c.drawString(left, height - 21 * mm, "NOCTUA PRIVATE ARCHIVE AUTHENTICATION")
-    c.setFillColor(MUTED)
-    c.setFont("Helvetica", 5.8)
-    c.drawRightString(right, height - 21 * mm, "ARCHIVIST EDITION / PRIVATE COMMEMORATIVE MODEL")
-    c.setStrokeColor(colors.HexColor("#c8b590"))
-    c.setLineWidth(0.45)
-    c.line(left, height - 26 * mm, right, height - 26 * mm)
 
     c.setFillColor(NAVY)
-    c.setFont("Times-Roman", 22)
-    c.drawString(left, height - 45 * mm, "Certificate of Celestial Dedication")
-    c.setFillColor(colors.HexColor("#6c7a7e"))
-    c.setFont("Helvetica", 7.3)
-    c.drawString(left, height - 55 * mm, "THIS PRIVATE ARCHIVE RECORD IS DEDICATED EXCLUSIVELY TO")
+    c.setFont(ARCHIVE_SERIF_BOLD, 8.2)
+    c.drawString(left, height - 18.5 * mm, "NOCTUA / PRIVATE CELESTIAL ARCHIVE")
+    c.setFillColor(colors.HexColor("#765e36"))
+    c.setFont(ARCHIVE_SANS_BOLD, 6.4)
+    c.drawRightString(right, height - 18.5 * mm, "COLLECTOR COPY 01 / 01")
+    draw_foil_rule(c, left, height - 23.1 * mm, right, height - 23.1 * mm, 0.45)
+
+    c.setFillColor(colors.HexColor("#9b7135"))
+    c.setFont(ARCHIVE_SANS_BOLD, 6.2)
+    c.drawString(left, height - 30.5 * mm, "NOCTUA PRIVATE ARCHIVE AUTHENTICATION")
+    c.setFillColor(colors.HexColor("#67767a"))
+    c.setFont(ARCHIVE_SANS, 5.8)
+    c.drawRightString(right, height - 30.5 * mm, "AUTHENTICATED INTERNAL ARCHIVE / ONE OF ONE / CONTINUING STEWARDSHIP")
+
     c.setFillColor(NAVY)
-    c.setFont("Times-Italic", 31)
+    title_size = fit_centered_text(c, "Certificate of Celestial Dedication", ARCHIVE_SERIF, 28, 142 * mm)
+    c.setFont(ARCHIVE_SERIF, title_size)
+    c.drawString(left, height - 47 * mm, "Certificate of Celestial Dedication")
+    c.setFillColor(colors.HexColor("#66777b"))
+    c.setFont(ARCHIVE_SANS_BOLD, 6.2)
+    c.drawString(left, height - 57 * mm, "THIS PRIVATE ARCHIVE RECORD IS DEDICATED EXCLUSIVELY TO")
+    c.setFillColor(NAVY)
+    c.setFont(ARCHIVE_SERIF_ITALIC, 36)
     c.drawString(left, height - 74 * mm, "Lily Chen")
     c.setFillColor(ROSE)
-    c.setFont("Times-Roman", 16)
-    c.drawString(left, height - 87 * mm, PRIVATE_NAME)
+    c.setFont(ARCHIVE_SERIF, 17.5)
+    c.drawString(left, height - 86.5 * mm, PRIVATE_NAME)
 
     body_style = ParagraphStyle(
-        "CertificateBody",
-        fontName="Helvetica",
-        fontSize=8.4,
-        leading=13.2,
-        textColor=colors.HexColor("#33464e"),
+        "CollectibleCertificateBody",
+        fontName=ASSOCIATION_SCRIPT,
+        fontSize=10.8,
+        leading=12.8,
+        textColor=colors.HexColor("#604a35"),
     )
     paragraph = Paragraph(
-        "Created by <b>Xie Yao Zhong</b> as a singular birthday dedication: "
-        "a model star and four imagined worlds preserved as a promise of care, "
-        "wonder and remembrance.",
+        "Presented by Xie Yao Zhong as a singular expression of devotion, Lilium Aeternum preserves a feeling "
+        "beyond measure and a promise meant to endure. Under the internal authority of the NOCTUA Private "
+        "Celestial Archive, our specialist team pledges continuing research with no planned end date, preserving "
+        "each meaningful development with professional care and sharing it with Lily Chen and the giver.",
         body_style,
     )
-    paragraph.wrapOn(c, content_width - 7 * mm, 32 * mm)
-    paragraph.drawOn(c, left, height - 116 * mm)
+    body_width = 144 * mm
+    _, paragraph_height = paragraph.wrap(body_width, 27 * mm)
+    paragraph.drawOn(c, left, 116 * mm - paragraph_height)
 
-    code_y = height - 137 * mm
+    # Preserve the source artwork at its native 16:9 ratio; the previous vertical
+    # crop stretched the planets and made the certificate feel less credible.
+    art_x = 176 * mm
+    art_y = 68 * mm
+    art_width = 99 * mm
+    art_height = 55.7 * mm
     c.setFillColor(NAVY)
-    c.roundRect(left, code_y - 17 * mm, content_width, 17 * mm, 1.5 * mm, fill=1, stroke=0)
-    c.setFillColor(colors.HexColor("#9da9ab"))
-    c.setFont("Helvetica-Bold", 5.7)
-    c.drawString(left + 7 * mm, code_y - 6 * mm, "PUBLIC ARCHIVE CODE")
-    c.setFillColor(IVORY)
-    c.setFont("Helvetica", 12.5)
-    c.drawString(left + 7 * mm, code_y - 12.8 * mm, DESIGNATION)
-    c.setFillColor(colors.HexColor("#9da9ab"))
-    c.setFont("Helvetica", 5.6)
-    c.drawRightString(right - 7 * mm, code_y - 9.3 * mm, "PRIVATE / NON-OBSERVATIONAL / NON-TRANSFERABLE")
+    c.rect(art_x - 1.7 * mm, art_y - 1.7 * mm, art_width + 3.4 * mm, art_height + 3.4 * mm, fill=1, stroke=0)
+    draw_foil_frame(c, art_x - 1.05 * mm, art_y - 1.05 * mm, art_width + 2.1 * mm, art_height + 2.1 * mm)
+    c.drawImage(
+        str(EDITORIAL_IMAGE_PATH),
+        art_x,
+        art_y,
+        width=art_width,
+        height=art_height,
+        preserveAspectRatio=True,
+        anchor="c",
+        mask="auto",
+    )
+    c.setFillColor(colors.HexColor("#79623c"))
+    c.setFont(ARCHIVE_SANS_BOLD, 5.4)
+    c.drawString(art_x, art_y + art_height + 4.1 * mm, "CELESTIAL PORTRAIT / COMMEMORATIVE ARTWORK")
+    c.setFillColor(colors.HexColor("#66777b"))
+    c.setFont(ARCHIVE_SANS, 5.2)
+    c.drawString(art_x, art_y - 4.8 * mm, "LILIUM AETERNUM / PRIVATE DEDICATION / VIEW THE LIVING ARCHIVE")
+    c.linkURL(GIFT_URL, (art_x, art_y - 6.5 * mm, art_x + art_width, art_y), relative=0)
 
-    signature_y = 37 * mm
-    signature_left = left + 31 * mm
-    signature_right = right - 31 * mm
-    c.setFillColor(colors.HexColor("#9b7441"))
-    c.setFont(ASSOCIATION_SCRIPT, 13.5)
-    c.drawCentredString(signature_left, signature_y + 10 * mm, "Noctua Archive Office")
-    c.setFont(COMPANY_SCRIPT, 17)
-    c.drawCentredString(signature_right, signature_y + 9.5 * mm, "Noctua Celestial Lab")
-    c.setStrokeColor(colors.HexColor("#9c8d76"))
-    c.setLineWidth(0.4)
-    c.line(left, signature_y + 4 * mm, left + 64 * mm, signature_y + 4 * mm)
-    c.line(right - 64 * mm, signature_y + 4 * mm, right, signature_y + 4 * mm)
-    c.setFillColor(MUTED)
-    c.setFont("Helvetica-Bold", 5.2)
+    folio_x = left
+    folio_y = 65 * mm
+    folio_width = 144 * mm
+    folio_height = 27 * mm
+    c.setFillColor(colors.HexColor("#eee6d7"))
+    c.setStrokeColor(colors.HexColor("#a7854f"))
+    c.setLineWidth(0.55)
+    c.rect(folio_x, folio_y, folio_width, folio_height, fill=1, stroke=1)
+    c.setStrokeColor(colors.HexColor("#c5b79d"))
+    c.setLineWidth(0.35)
+    c.line(folio_x + folio_width / 2, folio_y, folio_x + folio_width / 2, folio_y + folio_height)
+    c.line(folio_x, folio_y + folio_height / 2, folio_x + folio_width, folio_y + folio_height / 2)
+    folio_entries = [
+        ("PRIVATE REGISTRY", REGISTRY),
+        ("ARCHIVE SERIES", SYSTEM_ID),
+        ("RECIPIENT", "LILY CHEN"),
+        ("STEWARDSHIP PLEDGE", "CONTINUING / NO PLANNED END"),
+    ]
+    cell_width = folio_width / 2
+    cell_height = folio_height / 2
+    for index, (label, value) in enumerate(folio_entries):
+        column = index % 2
+        row = 1 - index // 2
+        cell_x = folio_x + column * cell_width
+        cell_y = folio_y + row * cell_height
+        c.setFillColor(colors.HexColor("#80683f"))
+        c.setFont(ARCHIVE_SANS_BOLD, 5.2)
+        c.drawString(cell_x + 5 * mm, cell_y + 8.2 * mm, label)
+        c.setFillColor(NAVY)
+        c.setFont(ARCHIVE_SERIF, 8.8)
+        c.drawString(cell_x + 5 * mm, cell_y + 3.4 * mm, value)
+
+    signature_y = 39.5 * mm
+    signature_left = 70 * mm
+    signature_right = width - 70 * mm
+    c.setFillColor(colors.HexColor("#9a7138"))
+    c.setFont(ASSOCIATION_SCRIPT, 14.5)
+    c.drawCentredString(signature_left, signature_y + 10.5 * mm, "Noctua Archive Office")
+    c.setFont(COMPANY_SCRIPT, 17.5)
+    c.drawCentredString(signature_right, signature_y + 10 * mm, "Noctua Celestial Lab")
+    draw_foil_rule(c, left, signature_y + 5 * mm, 119 * mm, signature_y + 5 * mm, 0.42)
+    draw_foil_rule(c, width - 119 * mm, signature_y + 5 * mm, right, signature_y + 5 * mm, 0.42)
+    c.setFillColor(colors.HexColor("#586c72"))
+    c.setFont(ARCHIVE_SANS_BOLD, 5.2)
     c.drawCentredString(signature_left, signature_y, "PRIVATE ARCHIVE AUTHENTICATION MARK")
     c.drawCentredString(signature_right, signature_y, "COMPANY INSTITUTIONAL SIGNATURE MARK")
+    c.setFont(ARCHIVE_SANS, 4.9)
+    c.drawCentredString(signature_left, signature_y - 4 * mm, "ARCHIVE OFFICE / TYPOGRAPHIC SCRIPT MARK")
+    c.drawCentredString(signature_right, signature_y - 4 * mm, "RESEARCH LAB / TYPOGRAPHIC SCRIPT MARK")
+    draw_private_archive_seal(c, width / 2, signature_y + 5.8 * mm, 11.7 * mm)
 
-    seal_x = (signature_left + signature_right) / 2
-    seal_y = signature_y + 6 * mm
-    c.setStrokeColor(GOLD)
-    c.setLineWidth(0.65)
-    c.circle(seal_x, seal_y, 8 * mm, fill=0, stroke=1)
-    c.circle(seal_x, seal_y, 6.2 * mm, fill=0, stroke=1)
+    c.setFillColor(colors.HexColor("#80683f"))
+    c.setFont(ARCHIVE_SANS_BOLD, 4.9)
+    c.drawRightString(right - 8 * mm, 26.4 * mm, "CERTIFICATE NUMBER")
     c.setFillColor(NAVY)
-    c.setFont("Times-Italic", 14)
-    c.drawCentredString(seal_x, seal_y - 1.7 * mm, "N")
+    c.setFont(ARCHIVE_SERIF_BOLD, 7.1)
+    c.drawRightString(right - 8 * mm, 22 * mm, CERTIFICATE_NUMBER)
 
-    c.setFillColor(colors.HexColor("#77858a"))
-    c.setFont("Helvetica", 5.25)
-    c.drawString(left, 15.5 * mm, "Institutional marks are typographic archive marks, not personal, government or scientific-agency signatures.")
-    c.drawString(left, 11.5 * mm, "This certificate conveys no celestial ownership and is not an IAU designation or evidence of astronomical discovery.")
+    c.setFillColor(colors.HexColor("#66777b"))
+    c.setFont(ARCHIVE_SANS, 5.45)
+    c.drawCentredString(width / 2, 18 * mm, "Institutional marks are typographic archive marks, not personal, government or scientific-agency signatures.")
+    c.drawCentredString(width / 2, 14.1 * mm, "This private commemorative record confers no celestial ownership, official astronomical naming, discovery status or external scientific accreditation.")
     c.save()
 
 

@@ -1,6 +1,10 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { projectedOrbit } from "./components/ephemeris";
+import {planetProfile} from "./components/worldProfile";
+import SiteHeader from "./components/SiteHeader";
+import SolarGlobe, { Icon } from "./components/SolarGlobe";
 import CelestialExplorer3D from "./components/CelestialExplorer3D";
 
 type Composition = { label: string; value: number; color: string };
@@ -20,7 +24,7 @@ type Registry = {
   system: StarSystem;
   updates: { id: string; title: string; summary: string; observingNote: string; symbolicMeaning: string; publishedAt: string }[];
 };
-type ExplorerTarget = { system: StarSystem; planetId: string; ownerLabel?: string; registryCode?: string };
+type ExplorerTarget = { view?:"planet"|"system"|"star"; system: StarSystem; planetId: string; ownerLabel?: string; registryCode?: string };
 type RegistryShowcase = { sequence: number; desiredName: string; registryCode: string; systemId: string; systemDesignation: string; planetId: string; planetCode: string; previewedAt: string; recordType: string; sharingStatus: string };
 type SolarBody = {
   id: string; name: string; english: string; type: string; au: number; periodDays: number; radiusEarth: number;
@@ -39,7 +43,7 @@ const DEMO_OWNER_REGISTRY_CODE = "NOR-DEMO2026";
 const solarBodies: SolarBody[] = [
   { id: "mercury", name: "Mercury", english: "MERCURY", type: "Terrestrial planet", au: .387, periodDays: 87.969, radiusEarth: .383, color: "#8f8b84", accent: "#d6d0c5", epochAngle: 252.2503235, eccentricity: .20563593, perihelionLongitude: 77.45779628, temperature: "−180 to 430°C", moons: 0, summary: "The innermost planet: an ancient, cratered world shaped by extreme day–night temperatures." },
   { id: "venus", name: "Venus", english: "VENUS", type: "Terrestrial planet", au: .723, periodDays: 224.701, radiusEarth: .949, color: "#c98643", accent: "#ffe0a1", epochAngle: 181.9790995, eccentricity: .00677672, perihelionLongitude: 131.60246718, temperature: "Approx. 465°C", moons: 0, summary: "A dense carbon-dioxide atmosphere drives the hottest surface conditions in the Solar System." },
-  { id: "earth", name: "Earth", english: "EARTH", type: "Ocean terrestrial planet", au: 1, periodDays: 365.256, radiusEarth: 1, color: "#2876a9", accent: "#80d5e8", epochAngle: 100.46457166, eccentricity: .01671123, perihelionLongitude: 102.93768193, temperature: "Average 15°C", moons: 1, summary: "The only world known to host life, with liquid oceans covering most of its surface." },
+  { id: "earth", name: "Earth", english: "EARTH", type: "Terrestrial planet", au: 1, periodDays: 365.256, radiusEarth: 1, color: "#2876a9", accent: "#80d5e8", epochAngle: 100.46457166, eccentricity: .01671123, perihelionLongitude: 102.93768193, temperature: "Average 15°C", moons: 1, summary: "Our home planet. Oceans cover more than two thirds of its surface, and it’s the only world known to support life." },
   { id: "mars", name: "Mars", english: "MARS", type: "Terrestrial planet", au: 1.524, periodDays: 686.98, radiusEarth: .532, color: "#a94d2f", accent: "#ef946c", epochAngle: -4.55343205, eccentricity: .0933941, perihelionLongitude: -23.94362959, temperature: "Average −63°C", moons: 2, summary: "A cold, arid world preserving valleys and minerals formed in the presence of ancient water." },
   { id: "jupiter", name: "Jupiter", english: "JUPITER", type: "Gas giant", au: 5.203, periodDays: 4332.589, radiusEarth: 11.21, color: "#b98b68", accent: "#f0d1a8", epochAngle: 34.39644051, eccentricity: .04838624, perihelionLongitude: 14.72847983, temperature: "Cloud tops approx. −110°C", moons: 101, summary: "The Solar System’s largest planet, defined by powerful magnetism and the Great Red Spot." },
   { id: "saturn", name: "Saturn", english: "SATURN", type: "Ringed gas giant", au: 9.537, periodDays: 10759.22, radiusEarth: 9.45, color: "#c7a56c", accent: "#ffe2a5", epochAngle: 49.95424423, eccentricity: .05386179, perihelionLongitude: 92.59887831, temperature: "Cloud tops approx. −140°C", moons: 274, summary: "An immense gas giant encircled by the Solar System’s most intricate icy ring structure." },
@@ -66,10 +70,23 @@ const halleyComet = {
   summary: "A retrograde comet on a highly eccentric orbit. Near the Sun, sublimating ice forms dust and ion tails that stream away from the solar wind.",
 };
 
+const solarStar = { id:"sun", name:"Sun", type:"G-type main-sequence star", color:"#ffaf51", summary:"Our nearest star powers Earth’s climate and holds the planets in orbit with its gravity." };
+const allBodies = [solarStar,...solarBodies,...solarMoons,halleyComet];
+function UtcClock(){
+  const [utc,setUtc]=useState("");
+  useEffect(()=>{
+    const refresh=()=>setUtc(new Date().toISOString().slice(11,19));
+    refresh();
+    const timer=setInterval(refresh,1000);
+    return ()=>clearInterval(timer);
+  },[]);
+  return <time>{utc} UTC</time>;
+}
+
 const fallbackSystems: StarSystem[] = [{
   id: "SYS-NX-001", designation: "NOCTUA-X1", displayName: null, classification: "G8V yellow dwarf", raHours: 19.8464, decDeg: 8.8683,
   distancePc: 47.2, starMass: 0.91, starRadius: 0.94, temperatureK: 5480, luminosity: 0.72, ageByr: 5.1, metallicity: 0.08,
-  confidence: 86, summary: "A four-planet candidate system supported by converging radial-velocity and transit signals.", epochAt: "2026-07-19T00:00:00.000Z", publishedAt: "2026-07-19T00:00:00.000Z",
+  confidence: 86, summary: "A model of four worlds orbiting a yellow dwarf.", epochAt: "2026-07-19T00:00:00.000Z", publishedAt: "2026-07-19T00:00:00.000Z",
   planets: [
     { id: "PL-NX-001-B", code: "NOCTUA-X1 b", displayName: null, type: "Lava terrestrial planet", massEarth: 1.7, radiusEarth: 1.19, periodDays: 8.42, semiMajorAu: .078, eccentricity: .03, equilibriumTemp: 982, epochAngleDeg: 34, orbitColor: "#d46b3c", composition: [{ label: "Silicates", value: 61, color: "#d97848" }, { label: "Iron–nickel core", value: 34, color: "#a8a9a7" }, { label: "Other", value: 5, color: "#617682" }], atmosphere: "Extremely thin sodium–oxygen exosphere", state: "Tidally locked · intense volcanic activity", bioScore: 1, bioPrediction: "Surface temperatures are too high for known forms of life." },
     { id: "PL-NX-001-C", code: "NOCTUA-X1 c", displayName: null, type: "Warm super-Earth", massEarth: 4.8, radiusEarth: 1.73, periodDays: 46.2, semiMajorAu: .244, eccentricity: .07, equilibriumTemp: 421, epochAngleDeg: 158, orbitColor: "#dfaa62", composition: [{ label: "Rocky mantle", value: 58, color: "#c58b5d" }, { label: "Metallic core", value: 26, color: "#a8a9a7" }, { label: "Water / ice", value: 16, color: "#6d9ec7" }], atmosphere: "Candidate nitrogen, carbon dioxide and water vapour", state: "High-pressure greenhouse · possible seasonal cycle", bioScore: 22, bioPrediction: "Temperate layers may exist high in the atmosphere, but no direct biosignature is known." },
@@ -118,6 +135,26 @@ function paintStarField(ctx: CanvasRenderingContext2D, w: number, h: number, tim
   }
 }
 
+function placeLabels(ctx:CanvasRenderingContext2D,width:number,height:number) {
+  const taken:{x:number;y:number;width:number}[]=[];
+  return (text:string,x:number,y:number,r:number,active:boolean)=>{
+    ctx.font=(active?"600 ":"")+(width<500?"11px":"13px")+" Segoe UI, sans-serif";
+    const w=Math.min(ctx.measureText(text).width,width-16);
+    let left=Math.max(8,Math.min(width-w-8,x<width/2?x-r-w:x+r));
+    if(left<x && left+w>x)left=Math.max(8,x-w/2);
+    for(const shift of [-r,r+9,-r-19,r+28,-r-38,r+47,-r-57,r+66]){
+      const baseline=y+shift;
+      if(baseline<18||baseline>height-6||taken.some(t=>left<t.x+t.width+6&&left+w+6>t.x&&Math.abs(baseline-t.y)<17))continue;
+      taken.push({x:left,y:baseline,width:w});
+      ctx.save();
+      ctx.textAlign="left";
+      ctx.lineWidth=3;ctx.strokeStyle="#071024";ctx.strokeText(text,left,baseline,w);
+      ctx.fillStyle=active?"#ffdda3":"#b2c8df";ctx.fillText(text,left,baseline,w);
+      ctx.restore();break;
+    }
+  };
+}
+
 function SolarSystemCanvas({ selectedId, onSelect, mode, speed, paused }: { selectedId: string; onSelect: (id: string) => void; mode: "live" | "animation"; speed: number; paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const positionsRef = useRef<{ id: string; x: number; y: number; radius: number }[]>([]);
@@ -150,30 +187,24 @@ function SolarSystemCanvas({ selectedId, onSelect, mode, speed, paused }: { sele
       const previous = previousTimeRef.current ?? time;
       const deltaSeconds = Math.min((time - previous) / 1000, .1);
       previousTimeRef.current = time;
-      if (mode === "animation" && !paused && !reduceMotion) simulationDaysRef.current += deltaSeconds * speed * ORBIT_PREVIEW_DAYS_PER_SECOND;
+      if (mode === "animation" && !paused) simulationDaysRef.current += deltaSeconds * speed * ORBIT_PREVIEW_DAYS_PER_SECOND;
 
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const w = rect.width; const h = rect.height; const cx = w * .5; const cy = h * .51;
-      const space = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * .78);
-      space.addColorStop(0, "#0c2032"); space.addColorStop(.42, "#061322"); space.addColorStop(1, "#01050b");
-      ctx.fillStyle = space; ctx.fillRect(0, 0, w, h);
+      const w = rect.width; const h = rect.height; const cx = w * .5; const cy = h * .45;
+      ctx.clearRect(0,0,w,h);
+      const label = placeLabels(ctx,w,h-52);
 
-      const nebula = ctx.createRadialGradient(w * .16, h * .18, 0, w * .16, h * .18, w * .55);
-      nebula.addColorStop(0, "rgba(40,94,139,.17)"); nebula.addColorStop(.5, "rgba(33,49,92,.06)"); nebula.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = nebula; ctx.fillRect(0, 0, w, h);
-      paintStarField(ctx, w, h, reduceMotion ? 0 : time, Math.max(90, Math.floor(w * h / 5200)));
-
-      const tilt = -.11; const flatten = .47; const maxOrbit = Math.min(w * .455, h * .455);
+      const tilt = -.16; const flatten = .64; const maxOrbit = Math.min(w * .443, h * .594);
       const orbitRadius = (au: number) => 34 + Math.pow(au / 30.07, .24) * (maxOrbit - 34);
       const transformPoint = (angle: number, radius: number) => {
         const ox = Math.cos(angle) * radius; const oy = Math.sin(angle) * radius * flatten;
         return { x: cx + ox * Math.cos(tilt) - oy * Math.sin(tilt), y: cy + ox * Math.sin(tilt) + oy * Math.cos(tilt) };
       };
-      const halleySemi = maxOrbit * .96;
+      const halleySemi = maxOrbit * .49;
       const halleyPeri = Math.max(27, maxOrbit * .105);
       const halleyFocus = halleySemi - halleyPeri;
       const halleyMinor = Math.sqrt(halleySemi ** 2 - halleyFocus ** 2) * .62;
-      const halleyRotation = .72;
+      const halleyRotation = .54;
       const halleyPoint = (eccentricAnomaly: number) => {
         const localX = -halleyFocus + Math.cos(eccentricAnomaly) * halleySemi;
         const localY = Math.sin(eccentricAnomaly) * halleyMinor;
@@ -194,11 +225,23 @@ function SolarSystemCanvas({ selectedId, onSelect, mode, speed, paused }: { sele
         ctx.fillRect(dot.x, dot.y, .45 + seeded(index, 9), .45 + seeded(index, 9));
       }
 
+      const traceOrbit=(body:SolarBody, radius:number, start:number, end:number) => {
+        const steps = Math.ceil(36*(end-start));
+        ctx.beginPath();
+        for(let i=0;i<=steps;i++){
+          const angle=start+(end-start)*i/steps;
+          const e=body.eccentricity;
+          const r=radius*(1-e*e)/(1+e*Math.cos(angle-body.perihelionLongitude*Math.PI/180));
+          const p=transformPoint(angle,r);
+          ctx.lineTo(p.x,p.y);
+        }
+        ctx.stroke();
+      }
       solarBodies.forEach((body) => {
         const orbit = orbitRadius(body.au);
         ctx.strokeStyle = body.id === selectedId ? `${body.accent}8c` : "rgba(146,178,199,.16)";
         ctx.lineWidth = body.id === selectedId ? 1.45 : .7;
-        ctx.beginPath(); ctx.ellipse(cx, cy, orbit, orbit * flatten, tilt, 0, Math.PI * 2); ctx.stroke();
+        traceOrbit(body,orbit,0,Math.PI*2);
       });
       const sunPulse = 1 + Math.sin((reduceMotion ? 0 : time) / 700) * .035;
       const corona = ctx.createRadialGradient(cx, cy, 3, cx, cy, 54 * sunPulse);
@@ -216,7 +259,7 @@ function SolarSystemCanvas({ selectedId, onSelect, mode, speed, paused }: { sele
       ctx.fillStyle = "rgba(255,222,148,.72)";
       for (let spot = 0; spot < 7; spot += 1) { const a = time * .00012 + spot * 2.31; ctx.beginPath(); ctx.arc(cx + Math.cos(a) * (5 + spot % 3 * 3), cy + Math.sin(a * .77) * 9, .7 + spot % 2, 0, Math.PI * 2); ctx.fill(); }
 
-      positionsRef.current = [];
+      positionsRef.current = [{id:"sun",x:cx,y:cy,radius:20}];
       const observationTime = Date.now() + simulationDaysRef.current * 86400000;
       const daysSinceJ2000 = (observationTime - Date.parse("2000-01-01T12:00:00.000Z")) / 86400000;
       const selectedMoonBody = solarMoons.find((moon) => moon.id === selectedId);
@@ -236,7 +279,7 @@ function SolarSystemCanvas({ selectedId, onSelect, mode, speed, paused }: { sele
         positionsRef.current.push({ id: body.id, x: point.x, y: point.y, radius: radius + 10 });
 
         ctx.strokeStyle = `${body.accent}${bodyActive ? "90" : "32"}`; ctx.lineWidth = bodyActive ? 2 : .8;
-        ctx.beginPath(); ctx.ellipse(cx, cy, orbit, orbit * flatten, tilt, angle - (bodyActive ? .72 : .22), angle); ctx.stroke();
+        traceOrbit(body,orbit,angle-(bodyActive?.72:.22),angle);
 
         if (body.id === "saturn" || body.id === "uranus") {
           ctx.save(); ctx.translate(point.x, point.y); ctx.rotate(body.id === "uranus" ? 1.12 : -.19);
@@ -272,10 +315,7 @@ function SolarSystemCanvas({ selectedId, onSelect, mode, speed, paused }: { sele
           ctx.beginPath(); ctx.arc(moonX, moonY, moonRadius, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
           if (moonSelected) { const pulse = moonRadius + 5 + Math.sin((reduceMotion ? 0 : time) / 250) * 1.5; ctx.strokeStyle = "rgba(241,249,250,.9)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(moonX, moonY, pulse, 0, Math.PI * 2); ctx.stroke(); }
           positionsRef.current.push({ id: moon.id, x: moonX, y: moonY, radius: Math.max(7, moonRadius + 5) });
-          if (moonSelected || bodyActive || ["moon", "europa", "enceladus", "titan", "triton"].includes(moon.id)) {
-            ctx.fillStyle = moonSelected ? "#f4fbfc" : "rgba(184,205,216,.68)"; ctx.font = `${moonSelected ? "600" : "400"} 7px ui-monospace, monospace`;
-            ctx.fillText(moon.name, moonX + moonRadius + 3, moonY - moonRadius - 2);
-          }
+          if (moonSelected || (bodyActive && w>570)) label(moon.name,moonX,moonY,moonRadius+5,moonSelected);
         });
 
         if (bodyActive) {
@@ -283,14 +323,7 @@ function SolarSystemCanvas({ selectedId, onSelect, mode, speed, paused }: { sele
           ctx.strokeStyle = "rgba(236,247,255,.82)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(point.x, point.y, pulse, 0, Math.PI * 2); ctx.stroke();
           ctx.strokeStyle = `${body.accent}45`; ctx.beginPath(); ctx.arc(point.x, point.y, pulse + 5, 0, Math.PI * 2); ctx.stroke();
         }
-        ctx.fillStyle = bodyActive ? "#f4f9fb" : "rgba(184,205,216,.64)";
-        ctx.font = `${bodyActive ? "600" : "400"} 9px ui-monospace, monospace`;
-        const labelX = point.x > cx ? point.x + radius + 7 : point.x - radius - 7 - ctx.measureText(body.name).width;
-        ctx.fillText(body.name, labelX, point.y - radius - 3);
-        if (body.id === selectedId) {
-          ctx.fillStyle = "rgba(132,163,181,.7)"; ctx.font = "7px ui-monospace, monospace";
-          ctx.fillText(`${body.au.toFixed(body.au < 10 ? 3 : 2)} AU`, labelX, point.y - radius + 8);
-        }
+        label(body.name,point.x,point.y,radius+7,bodyActive);
       });
 
       const cometDx = halleyPosition.x - cx; const cometDy = halleyPosition.y - cy;
@@ -315,12 +348,11 @@ function SolarSystemCanvas({ selectedId, onSelect, mode, speed, paused }: { sele
       ctx.fillStyle = "#27333a"; ctx.shadowColor = "#b8f7f1"; ctx.shadowBlur = 10; ctx.beginPath(); ctx.ellipse(halleyPosition.x, halleyPosition.y, 3.8, 2.4, -.45, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
       if (selectedId === halleyComet.id) { const cometPulse = 12 + Math.sin((reduceMotion ? 0 : time) / 250) * 2; ctx.strokeStyle = "rgba(202,249,250,.85)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(halleyPosition.x, halleyPosition.y, cometPulse, 0, Math.PI * 2); ctx.stroke(); }
       positionsRef.current.push({ id: halleyComet.id, x: halleyPosition.x, y: halleyPosition.y, radius: 16 });
-      ctx.fillStyle = selectedId === halleyComet.id ? "#d9fbfb" : "rgba(165,219,225,.72)"; ctx.font = `${selectedId === halleyComet.id ? "600" : "400"} 9px ui-monospace, monospace`;
-      ctx.fillText("1P / HALLEY", halleyPosition.x + 10, halleyPosition.y - 10);
-
-      ctx.fillStyle = "rgba(137,167,184,.5)"; ctx.font = "8px ui-monospace, monospace";
-      const ephemerisLabel = mode === "live" ? "LIVE UTC" : `SIM +${simulationDaysRef.current.toFixed(1)} DAYS`;
-      ctx.fillText(`REAL-TIME EPHEMERIS · ${new Date(observationTime).toISOString().slice(0, 19)} UTC · ${ephemerisLabel}`, 18, h - 17);
+      label("1P / HALLEY",halleyPosition.x,halleyPosition.y,12,selectedId==="halley");
+      if(mode==="animation"){
+        ctx.fillStyle="#cbdaeb";ctx.font="12px Consolas,monospace";ctx.textAlign="center";
+        ctx.fillText(new Date(observationTime).toISOString().slice(0,16).replace("T"," ")+" UTC",cx,h-65);
+      }
     };
     observer = new ResizeObserver(() => undefined); observer.observe(canvas);
     intersectionObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { rootMargin: "120px" }); intersectionObserver.observe(canvas);
@@ -347,8 +379,21 @@ function OrbitCanvas({ system, selectedId, onSelect, mode, ownerLabel, speed = 1
   const simulationDaysRef = useRef(0);
   const previousTimeRef = useRef<number | null>(null);
   const selectRef = useRef(onSelect);
+  const thumbnails=useMemo(()=>new Map<string,HTMLImageElement>(),[system]);
+  useEffect(()=>{
+    for (const planet of system.planets){
+      const img=new Image();
+      img.src="/atlas/"+planetProfile(planet).kind+"-preview.webp";
+      thumbnails.set(planet.id,img);
+    }
+  },[system,thumbnails]);
+  const previewStart=useRef(0);
   selectRef.current = onSelect;
 
+  useEffect(()=>{
+    previewStart.current=Date.now();
+    simulationDaysRef.current=0;
+  },[mode,system.id]);
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -372,7 +417,7 @@ function OrbitCanvas({ system, selectedId, onSelect, mode, ownerLabel, speed = 1
       const previous = previousTimeRef.current ?? time;
       const deltaSeconds = Math.min((time - previous) / 1000, .1);
       previousTimeRef.current = time;
-      if (mode === "animation" && !paused && !reduceMotion) simulationDaysRef.current += deltaSeconds * speed * ORBIT_PREVIEW_DAYS_PER_SECOND;
+      if (mode === "animation" && !paused) simulationDaysRef.current += deltaSeconds * speed * ORBIT_PREVIEW_DAYS_PER_SECOND;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       const w = rect.width; const h = rect.height; const cx = w * .49; const cy = h * .5;
       const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(w, h) * .72);
@@ -386,7 +431,7 @@ function OrbitCanvas({ system, selectedId, onSelect, mode, ownerLabel, speed = 1
       const grid = 48;
       for (let x = cx % grid; x < w; x += grid) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
       for (let y = cy % grid; y < h; y += grid) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-      const maxOrbit = Math.min(w * .42, h * .43); const maxAu = Math.max(...system.planets.map((planet) => planet.semiMajorAu), 1);
+      const maxOrbit = Math.min(w * .42, h * .57); const maxAu = Math.max(...system.planets.map((planet) => planet.semiMajorAu), 1);
       const binarySystem = system.id === "SYS-NX-BIN-021" || /binary/i.test(system.classification);
       const whiteDwarfSystem = system.id === "SYS-NX-WD-031" || /white dwarf/i.test(system.classification);
       const redGiantSystem = system.id === "SYS-NX-RG-044" || /red giant/i.test(system.classification);
@@ -402,15 +447,23 @@ function OrbitCanvas({ system, selectedId, onSelect, mode, ownerLabel, speed = 1
       ctx.ellipse(cx, cy, (habitableInner + habitableOuter) * .5, (habitableInner + habitableOuter) * .28, -.18, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
       positionsRef.current = [];
       ctx.setLineDash([2, 6]);
-      system.planets.forEach((planet) => {
-        const orbit = 48 + Math.sqrt(planet.semiMajorAu / maxAu) * (maxOrbit - 48);
+      const modelTime=mode==="live" ? Date.now() : previewStart.current+simulationDaysRef.current*86400000;
+      const elapsedDays=(modelTime-Date.parse(system.epochAt))/86400000;
+      const tracks = system.planets.map((planet,index)=>{
+        const ref=doublePlanetSystem && index<2 ? system.planets[0] : planet;
+        const radius=48+Math.sqrt(ref.semiMajorAu/maxAu)*(maxOrbit-48);
+        return projectedOrbit(ref,radius,elapsedDays,cx,cy);
+      });
+      system.planets.forEach((planet,index) => {
+        if(doublePlanetSystem && index===1) return;
+        const track=tracks[index];
         ctx.strokeStyle = planet.id === selectedId ? `${planet.orbitColor}aa` : "rgba(132,164,181,.2)";
-        ctx.lineWidth = planet.id === selectedId ? 1.6 : .8; ctx.beginPath(); ctx.ellipse(cx, cy, orbit, orbit * .56, -.18, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = planet.id === selectedId ? 1.6 : .8; ctx.beginPath(); ctx.ellipse(track.ax, track.ay, track.radius, track.minor, track.tilt, 0, Math.PI * 2); ctx.stroke();
       });
       ctx.setLineDash([]);
       const starRadius = pulsarSystem ? 5 : whiteDwarfSystem ? 7 : blackHoleSystem ? 11 : blueGiantSystem ? 22 : redGiantSystem ? 24 : 9 + Math.min(system.starRadius, 1.8) * 5;
       const starPulse = 1 + Math.sin((reduceMotion ? 0 : time) / 680) * .045;
-      const pairAngle = (reduceMotion ? 0 : time) * .00016;
+      const pairAngle = elapsedDays / (tripleSystem ? 18.6 : 9.4) * Math.PI*2;
       const primaryOrbitRadius = binaryMotionSystem ? starRadius * .84 : 0;
       const companionOrbitRadius = binaryMotionSystem ? starRadius * 1.16 : 0;
       const triplePoint = (phaseOffset: number) => { const phase = pairAngle + phaseOffset; return { x: cx + Math.sin(phase) * starRadius * 2.45, y: cy + Math.sin(phase) * Math.cos(phase) * starRadius * 1.45 }; };
@@ -512,21 +565,15 @@ function OrbitCanvas({ system, selectedId, onSelect, mode, ownerLabel, speed = 1
       if (tripleSystem) { ctx.fillStyle = "rgba(117,193,210,.62)"; ctx.font = "6px ui-monospace, monospace"; ctx.fillText("THREE-BODY FIGURE-EIGHT CHOREOGRAPHY / SCHEMATIC", cx, cy + starRadius + 27); }
       if (doublePlanetSystem) { ctx.fillStyle = "rgba(117,216,192,.62)"; ctx.font = "6px ui-monospace, monospace"; ctx.fillText("TWIN WORLDS / SHARED PLANETARY BARYCENTRE", cx, cy + starRadius + 27); }
       ctx.textAlign = "start";
-      const elapsedDays = (Date.now() - new Date(system.epochAt).getTime()) / 86400000;
+      const label=placeLabels(ctx,w,h-24);
       const doublePlanetPairPositions: { x: number; y: number }[] = [];
       system.planets.forEach((planet, index) => {
-        const orbit = 48 + Math.sqrt(planet.semiMajorAu / maxAu) * (maxOrbit - 48);
-        const degrees = mode === "live" ? planet.epochAngleDeg + elapsedDays / planet.periodDays * 360 : planet.epochAngleDeg + simulationDaysRef.current / planet.periodDays * 360;
-        const angle = degrees * Math.PI / 180;
-        let x = cx + Math.cos(angle) * orbit * Math.cos(.18) - Math.sin(angle) * orbit * .56 * Math.sin(-.18);
-        let y = cy + Math.cos(angle) * orbit * Math.sin(-.18) + Math.sin(angle) * orbit * .56 * Math.cos(.18);
+        const track=tracks[index];
+        const {angle}=track;
+        let {x,y}=track;
         if (doublePlanetSystem && index < 2) {
-          const reference = system.planets[0];
-          const baryDegrees = mode === "live" ? reference.epochAngleDeg + elapsedDays / reference.periodDays * 360 : reference.epochAngleDeg + simulationDaysRef.current / reference.periodDays * 360;
-          const baryAngle = baryDegrees * Math.PI / 180;
-          const baryX = cx + Math.cos(baryAngle) * orbit * Math.cos(.18) - Math.sin(baryAngle) * orbit * .56 * Math.sin(-.18);
-          const baryY = cy + Math.cos(baryAngle) * orbit * Math.sin(-.18) + Math.sin(baryAngle) * orbit * .56 * Math.cos(.18);
-          const mutualDays = mode === "live" ? elapsedDays : simulationDaysRef.current;
+          const {x:baryX,y:baryY}=track;
+          const mutualDays = elapsedDays;
           const mutualAngle = mutualDays / 6.4 * Math.PI * 2 + index * Math.PI;
           x = baryX + Math.cos(mutualAngle) * 13;
           y = baryY + Math.sin(mutualAngle) * 6;
@@ -539,14 +586,18 @@ function OrbitCanvas({ system, selectedId, onSelect, mode, ownerLabel, speed = 1
             ctx.save(); ctx.globalCompositeOperation = "screen"; ctx.strokeStyle = bridge; ctx.lineWidth = 1.4; ctx.shadowColor = "#9af5df"; ctx.shadowBlur = 9; ctx.beginPath(); ctx.moveTo(first.x, first.y); ctx.lineTo(second.x, second.y); ctx.stroke(); ctx.restore();
           }
         }
-        const radius = Math.max(4, Math.min(10, 3 + Math.log2(planet.radiusEarth + 1) * 2));
+        const radius = Math.min(doublePlanetSystem?10:17, (w<480?6:8) + Math.log2(planet.radiusEarth + 1) * 2.6);
         const gaseousPlanet = /gas|giant|neptune|jovian/i.test(planet.type);
         const oceanPlanet = /ocean|water/i.test(planet.type) || planet.composition.some((item) => /water/i.test(item.label) && item.value >= 30);
         const moltenPlanet = /lava|molten|hot/i.test(planet.type) || planet.equilibriumTemp > 650;
         positionsRef.current.push({ id: planet.id, x, y, radius: radius + 7 });
         ctx.strokeStyle = `${planet.orbitColor}${planet.id === selectedId ? "9c" : "35"}`; ctx.lineWidth = planet.id === selectedId ? 1.8 : .7;
-        ctx.beginPath(); ctx.ellipse(cx, cy, orbit, orbit * .56, -.18, angle - (planet.id === selectedId ? .82 : .24), angle); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(track.ax, track.ay, track.radius, track.minor, track.tilt, angle - (planet.id === selectedId ? .82 : .24), angle); ctx.stroke();
         if (gaseousPlanet && planet.radiusEarth > 6) { ctx.save(); ctx.translate(x, y); ctx.rotate(-.22); ctx.strokeStyle = `${planet.orbitColor}72`; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(0, 0, radius * 1.8, radius * .48, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+        const preview=thumbnails.get(planet.id);
+        if(preview?.complete && preview.naturalWidth){
+          ctx.drawImage(preview,x-radius,y-radius,radius*2,radius*2);
+        }else{
         const sphere = ctx.createRadialGradient(x - radius * .42, y - radius * .42, radius * .06, x, y, radius * 1.18);
         sphere.addColorStop(0, "#f5f0df"); sphere.addColorStop(.28, planet.orbitColor); sphere.addColorStop(1, "#06101a");
         ctx.fillStyle = sphere; ctx.shadowColor = planet.orbitColor; ctx.shadowBlur = planet.id === selectedId ? 22 : 8;
@@ -554,6 +605,7 @@ function OrbitCanvas({ system, selectedId, onSelect, mode, ownerLabel, speed = 1
         if (gaseousPlanet) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.clip(); ctx.strokeStyle = "rgba(255,255,255,.21)"; for (let band = -2; band <= 2; band += 1) { ctx.beginPath(); ctx.moveTo(x - radius, y + band * radius * .28); ctx.lineTo(x + radius, y + band * radius * .28); ctx.stroke(); } ctx.restore(); }
         if (oceanPlanet && !gaseousPlanet) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.clip(); ctx.fillStyle = "rgba(42,111,86,.72)"; ctx.beginPath(); ctx.ellipse(x - radius * .18, y + radius * .08, radius * .34, radius * .18, -.35, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = "rgba(235,249,255,.46)"; ctx.lineWidth = .75; ctx.beginPath(); ctx.arc(x, y - radius * .12, radius * .78, .15, 2.7); ctx.stroke(); ctx.restore(); }
         if (moltenPlanet && !gaseousPlanet) { ctx.save(); ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2); ctx.clip(); ctx.strokeStyle = "rgba(255,140,52,.88)"; ctx.lineWidth = .7; for (let crack = 0; crack < 3; crack += 1) { ctx.beginPath(); ctx.moveTo(x - radius, y - radius * .45 + crack * radius * .42); ctx.lineTo(x - radius * .2, y + radius * (.1 + crack * .11)); ctx.lineTo(x + radius, y - radius * (.28 - crack * .18)); ctx.stroke(); } ctx.restore(); }
+        }
         if (planet.radiusEarth > 4) { const moonAngle = (reduceMotion ? 0 : time) * .0012 + index; ctx.fillStyle = "#c9d4d5"; ctx.beginPath(); ctx.arc(x + Math.cos(moonAngle) * (radius + 5), y + Math.sin(moonAngle) * (radius + 5), 1.1, 0, Math.PI * 2); ctx.fill(); }
         if (planet.id === selectedId) { ctx.strokeStyle = "rgba(255,255,255,.76)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, radius + 7 + Math.sin((reduceMotion ? 0 : time) / 250) * 2, 0, Math.PI * 2); ctx.stroke(); }
         if (doublePlanetSystem && index < 2) {
@@ -562,9 +614,9 @@ function OrbitCanvas({ system, selectedId, onSelect, mode, ownerLabel, speed = 1
           ctx.restore();
         }
         const completePlanetLabel = ownerLabel && index === 0 ? `${ownerLabel} / ${planet.id} / ${planet.code}` : `${planet.id} / ${planet.code}`;
-        ctx.fillStyle = planet.id === selectedId ? "#eef6f7" : "rgba(181,204,216,.58)"; ctx.font = `${planet.id === selectedId ? "600" : "400"} ${planet.id === selectedId ? 8 : 7}px ui-monospace, monospace`; ctx.fillText(completePlanetLabel, x + radius + 6, y - radius - 3);
+        label(completePlanetLabel,x,y,radius+10,planet.id===selectedId);
       });
-      ctx.fillStyle = "rgba(148,179,194,.46)"; ctx.font = "9px ui-monospace, monospace"; ctx.fillText(`REAL-TIME EPHEMERIS · ${new Date().toISOString().slice(0, 19)} UTC`, 18, h - 18);
+      ctx.fillStyle = "rgba(148,179,194,.46)"; ctx.font = "9px ui-monospace, monospace"; ctx.fillText(`${mode==="live"?"MODEL AT":"PREVIEW"} · ${new Date(modelTime).toISOString().slice(0, 19)} UTC`, 18, h - 18);
     };
     observer = new ResizeObserver(() => undefined); observer.observe(canvas);
     intersectionObserver = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }, { rootMargin: "120px" }); intersectionObserver.observe(canvas);
@@ -594,16 +646,14 @@ function UniverseOverview({ systems, onOpen }: { systems: StarSystem[]; onOpen: 
   return <section className="universe-overview" id="universe-map">
     <header className="universe-overview-head"><div><p className="eyebrow">LOCAL COSMIC OVERVIEW / SUN-CENTRED</p><h2>Where these systems sit<br /><em>within our local stellar neighbourhood.</em></h2></div><p>Radial distance is scaled from the Solar System in parsecs. Direction follows right ascension; declination is shown in the selected system record.</p></header>
     <div className="universe-overview-grid">
-      <div className="universe-distance-map" role="img" aria-label={`Schematic Sun-centred distance map showing ${systems.length} model candidate systems out to ${maxDistance} parsecs`}>
+      <div className="universe-distance-map" role="group" aria-label={`Schematic Sun-centred distance map showing ${systems.length} model candidate systems out to ${maxDistance} parsecs`}>
         {rings.map((ring) => <i className="universe-range-ring" key={ring} style={{ "--ring-size": `${ring * 84}%` } as React.CSSProperties}><span>{Math.round(maxDistance * ring)} pc</span></i>)}
         <div className="solar-origin"><i /><b>SOLAR SYSTEM</b><small>0 pc / reference origin</small></div>
         {systems.map((item) => {
           const angle = item.raHours / 24 * Math.PI * 2 - Math.PI / 2;
           const radial = item.distancePc / maxDistance * 42;
           const x = 50 + Math.cos(angle) * radial;
-          const y = 50 + Math.sin(angle) * radial * .67;
-          const displayAngle = Math.atan2(Math.sin(angle) * .67, Math.cos(angle)) * 180 / Math.PI;
-          const lineLength = radial * Math.sqrt(Math.cos(angle) ** 2 + Math.sin(angle) ** 2 * .67 ** 2);
+          const y = 50 + Math.sin(angle) * radial;
           const binary = item.id === "SYS-NX-BIN-021" || /binary/i.test(item.classification);
           const triple = item.id === "SYS-NX-TRI-052" || /three-star|triple-star/i.test(item.classification);
           const whiteDwarf = item.id === "SYS-NX-WD-031" || /white dwarf/i.test(item.classification);
@@ -613,15 +663,15 @@ function UniverseOverview({ systems, onOpen }: { systems: StarSystem[]; onOpen: 
           const blackHole = item.id === "SYS-NX-BH-073" || /black hole/i.test(item.classification);
           const doublePlanet = item.id === "SYS-NX-DP-081" || /double-planet/i.test(item.classification);
           const stellarMark = triple ? "triple-star-mark" : blackHole ? "black-hole-mark" : binary ? "binary-star-mark" : pulsar ? "pulsar-mark" : blueGiant ? "blue-giant-mark" : whiteDwarf ? "white-dwarf-mark" : redGiant ? "red-giant-mark" : doublePlanet ? "double-planet-mark" : "single-star-mark";
-          const style = { "--map-x": `${x}%`, "--map-y": `${y}%`, "--line-angle": `${displayAngle}deg`, "--line-length": `${lineLength}%` } as React.CSSProperties;
+          const style = { "--map-x": `${x}%`, "--map-y": `${y}%` } as React.CSSProperties;
           return <div className={item.id === selected.id ? "universe-system-point active" : "universe-system-point"} style={style} key={item.id}>
-            <span className="universe-vector" />
+            <svg className="distance-ray" aria-hidden="true"><line x1="50%" y1="50%" x2={`${x}%`} y2={`${y}%`} /></svg>
             <button type="button" onClick={() => setSelectedMapId(item.id)} aria-pressed={item.id === selected.id} aria-label={`Select ${item.id}, ${item.designation}, ${item.distancePc.toFixed(1)} parsecs from the Solar System`}><i className={stellarMark} /><b>{item.id}</b><small>{item.designation} · {item.distancePc.toFixed(1)} pc</small></button>
           </div>;
         })}
       </div>
       <aside className="universe-distance-record">
-        <p>SELECTED DISTANCE VECTOR</p>
+        <label className="map-choose">Compare distances<select aria-label="Choose a system to compare" value={selected.id} onChange={e=>setSelectedMapId(e.target.value)}>{systems.map(s=><option key={s.id} value={s.id}>{s.designation}</option>)}</select></label>
         {(selected.id === "SYS-NX-BIN-021" || /binary/i.test(selected.classification)) && <span className="binary-system-badge">BINARY STAR PAIR / A+B</span>}
         {(selected.id === "SYS-NX-TRI-052" || /three-star|triple-star/i.test(selected.classification)) && <span className="binary-system-badge triple">THREE-STAR CHOREOGRAPHY / A+B+C</span>}
         {(selected.id === "SYS-NX-WD-031" || /white dwarf/i.test(selected.classification)) && <span className="binary-system-badge white-dwarf">WHITE DWARF REMNANT</span>}
@@ -633,7 +683,7 @@ function UniverseOverview({ systems, onOpen }: { systems: StarSystem[]; onOpen: 
         <h3>{selected.designation}</h3><code>{selected.id} / {selected.designation}</code>
         <div><span><small>FROM THE SUN</small><b>{selected.distancePc.toFixed(1)} pc</b></span><span><small>LIGHT-TRAVEL DISTANCE</small><b>{(selected.distancePc * 3.26156).toFixed(1)} ly</b></span><span><small>RIGHT ASCENSION</small><b>{formatRa(selected.raHours)}</b></span><span><small>DECLINATION</small><b>{formatDec(selected.decDeg)}</b></span></div>
         <p className="universe-record-copy">{selected.classification}. The map is a schematic comparison of model-candidate distances, not a claim of confirmed discovery.</p>
-        <button type="button" onClick={() => onOpen(selected)}>OPEN LIVE ORBITAL SYSTEM →</button>
+        <button type="button" onClick={() => onOpen(selected)}>OPEN LIVE ORBITAL SYSTEM</button>
       </aside>
     </div>
   </section>;
@@ -646,6 +696,8 @@ export default function Home() {
   const [solarMode, setSolarMode] = useState<"live" | "animation">("live");
   const [solarSpeed, setSolarSpeed] = useState(1);
   const [solarPaused, setSolarPaused] = useState(false);
+  const [skyMap,setSkyMap]=useState(false);
+  const [focus,setFocus]=useState<"planet"|"system"|"star">("planet");
   const [systemId, setSystemId] = useState(fallbackSystems[0].id);
   const [planetId, setPlanetId] = useState(fallbackSystems[0].planets[2].id);
   const [mode, setMode] = useState<"live" | "animation">("live");
@@ -663,10 +715,11 @@ export default function Home() {
 
   useEffect(() => {
     fetch("/api/public/systems").then((response) => response.ok ? response.json() : Promise.reject()).then((data) => {
-      if (data.systems?.length) { setSystems(data.systems); setSystemId(data.systems[0].id); setPlanetId(data.systems[0].planets[0]?.id ?? ""); }
+      if (data.systems?.length) { setSystems(data.systems); setSystemId(data.systems[0].id); setPlanetId((data.systems[0].planets.find((p:Planet)=>planetProfile(p).kind==="ocean")??data.systems[0].planets[0])?.id ?? ""); }
       if (data.packages?.length) setPackages(data.packages);
       if (data.registryShowcase?.length >= 50) setRegistryShowcase(data.registryShowcase);
     }).catch(() => undefined);
+    if(new URLSearchParams(location.search).get("holder")==="open")setRegistryOpen(true);
     const holderCode = new URLSearchParams(window.location.search).get("registry")?.trim().toUpperCase();
     if (holderCode) fetch(`/api/public/registry?code=${encodeURIComponent(holderCode)}`).then(async (response) => ({ response, data: await response.json() })).then(({ response, data }) => {
       if (response.ok) { setRegistryCode(holderCode); setRegistry(data.registry); setRegistryOpen(true); }
@@ -678,9 +731,52 @@ export default function Home() {
   const selectedMoon = useMemo(() => solarMoons.find((item) => item.id === solarPlanetId), [solarPlanetId]);
   const solarPlanet = useMemo(() => solarBodies.find((item) => item.id === solarPlanetId) ?? solarBodies.find((item) => item.id === selectedMoon?.parentId) ?? solarBodies[2], [solarPlanetId, selectedMoon]);
   const isHalleySelected = solarPlanetId === halleyComet.id;
-  const isMoonSelected = Boolean(selectedMoon);
+  const sun = solarPlanetId==="sun";
+  const body = selectedMoon ?? (isHalleySelected ? halleyComet : sun ? solarStar : solarPlanet);
+  const [orbit,setOrbit]=useState(false);
+  const [detail,setDetail]=useState(false);
+  const [archiveLimit,setArchiveLimit]=useState(6);
+  const strip=useRef<HTMLDivElement>(null);
+  const canFocus=!isHalleySelected && (!selectedMoon || selectedMoon.id==="moon");
+  const relatedMoons=selectedMoon || sun || isHalleySelected ? [] : solarMoons.filter(m=>m.parentId===body.id);
+  const facts: [React.ComponentProps<typeof Icon>["name"],string,string][] = selectedMoon ? [
+    ["globe","Parent planet",solarPlanet.name],["time","Orbital period",Math.abs(selectedMoon.orbitalPeriodDays)+" days"+(selectedMoon.orbitalPeriodDays<0?" · retrograde":"")],
+    ["orbit","Mean distance",selectedMoon.orbitDistanceKm.toLocaleString("en-US")+" km"],["radius","Radius",selectedMoon.radiusEarth+" R⊕"]
+  ] : isHalleySelected ? [
+    ["orbit","Perihelion",halleyComet.perihelionAu+" AU"],["orbit","Aphelion",halleyComet.aphelionAu+" AU"],["time","Orbital period","76.1 years"],["time","Next return",halleyComet.nextReturn]
+  ] : sun ? [
+    ["star","Spectral type","G2 V"],["radius","Radius","695,700 km"],["orbit","Planets","8"],["globe","Surface","5,772 K"]
+  ] : [
+    ["orbit","Mean distance",solarPlanet.au+" AU"],["time","Orbital period",solarPlanet.periodDays.toLocaleString("en-US",{maximumFractionDigits:2})+" days"],
+    ["radius","Radius",solarPlanet.radiusEarth+" R⊕"],["moon","Known moons",String(solarPlanet.moons)]
+  ];
+  function selectSolar(id:string) {
+    setSolarPlanetId(id);
+    if(id==="halley" || solarMoons.some(m=>m.id===id && m.id!=="moon"))setOrbit(true);
+  }
+  function chooseThumbnail(id:string) {
+    selectSolar(id);
+    const stage=strip.current?.closest(".atlas")?.querySelector(".atlas-stage");
+    if(stage && stage.getBoundingClientRect().top < -80)
+      stage.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  }
+  function stepSolar(by:number) {
+    chooseThumbnail(allBodies[(allBodies.indexOf(body)+by+allBodies.length)%allBodies.length].id);
+  }
+  useEffect(()=>{
+    const row=strip.current;
+    const active=row?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if(!row || !active)return;
+    row.scrollTo({left:active.offsetLeft-(row.clientWidth-active.offsetWidth)/2,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  },[solarPlanetId]);
+  useEffect(()=>{
 
-  function chooseSystem(next: StarSystem) { setSystemId(next.id); setPlanetId(next.planets[0]?.id ?? ""); document.getElementById("observatory")?.scrollIntoView({ behavior: "smooth" }); }
+    const close=(e:KeyboardEvent)=>{if(e.key==="Escape"&&!explorerTarget&&!orderBusy){setOrderPlan(null);setRegistryOpen(false);}};
+    window.addEventListener("keydown",close);
+    return ()=>window.removeEventListener("keydown",close);
+  },[explorerTarget,orderBusy]);
+
+  function chooseSystem(next: StarSystem) { setFocus("planet"); setMode("live"); setSystemPaused(false); setSystemId(next.id); setPlanetId(next.planets[0]?.id ?? ""); document.getElementById("observatory")?.scrollIntoView({ behavior: "smooth" }); }
 
   async function submitOrder(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!orderPlan) return;
@@ -719,63 +815,104 @@ export default function Home() {
 
   return (
     <main className="public-site">
-      <header className="site-header">
-        <a className="brand" href="#top"><span className="brand-sigil">N</span><span><b>NOCTUA</b><small>CELESTIAL RESEARCH LAB</small></span></a>
-        <nav><a href="#solar-system">Solar System</a><a href="#observatory">Candidate Systems</a><a href="#universe-map">Universe Map</a><a href="#registry-archive">Registry Archive</a><a href="#registry">Private Registry</a><a href="/guide">How It Works</a><a href="/resources">Institutions</a><button onClick={() => setRegistryOpen(true)}>Holder Access</button></nav>
-        <button className="holder-header-action" onClick={() => setRegistryOpen(true)}>OPEN REGISTRY ↗</button>
-      </header>
-      <div className="science-banner"><b>MODEL CANDIDATE</b> Candidate systems are model-derived, not confirmed discoveries. Positions are computed from reference epochs and orbital periods.</div>
-
-      <section className="solar-showcase" id="solar-system">
-        <div className="solar-intro" id="top">
-          <div><p className="eyebrow">HOME SYSTEM / LIVE SIMULATION</p><h1>Begin with our Sun.<br /><em>Watch a living system unfold.</em></h1></div>
-          <div className="solar-intro-copy"><p>An interactive Solar System calculated from the J2000 reference epoch, orbital periods and current UTC time. Select any planet, featured moon or Halley’s Comet to inspect its present position and environment.</p><div><span><i />Live ephemeris position</span><span>8 PLANETS · 9 FEATURED MOONS</span><span>1P / HALLEY</span></div></div>
+      <SiteHeader onHolder={()=>setRegistryOpen(true)} />
+      <section id="solar-system" className="atlas" aria-label="Solar System">
+        <div className="atlas-bar">
+          <div className="atlas-switch" role="group" aria-label="Solar System view">
+            <button aria-pressed={!orbit} onClick={()=>{setOrbit(false); if(!canFocus) setSolarPlanetId(solarPlanet.id);}}><Icon name="globe"/>Planet view</button>
+            <button aria-pressed={orbit} onClick={()=>setOrbit(true)}><Icon name="orbit"/>Orbit view</button>
+          </div>
+          <div className="atlas-clock" title="Live ephemeris position · J2000 approximation"><i/> {solarMode==="animation" && orbit ? "Preview" : "Live"} <UtcClock/></div>
         </div>
-        <div className="observatory-credibility"><span><b>REAL-TIME</b> orbital ephemeris</span><span><b>MODEL-BASED</b> candidate classification</span><span><b>PRIVATE</b> memorial registry</span></div>
-        <div className="solar-console">
-          <article className="solar-stage">
-            <div className="solar-toolbar">
-              <div><span className="live-pulse" /> SOLAR ORBITAL VIEW <small>ORBITAL DISTANCES VISUALLY COMPRESSED</small></div>
-              <div className="solar-controls">
-                <button className={solarMode === "live" ? "active" : ""} aria-pressed={solarMode === "live"} onClick={() => { setSolarMode("live"); setSolarPaused(false); }}>LIVE POSITION</button>
-                <button className={solarMode === "animation" ? "active" : ""} aria-pressed={solarMode === "animation"} onClick={() => setSolarMode("animation")}>ORBIT PREVIEW</button>
-                {solarMode === "animation" && <>{[1, 6, 24].map((value) => <button key={value} className={solarSpeed === value ? "active" : ""} aria-pressed={solarSpeed === value} onClick={() => setSolarSpeed(value)}>{value}×</button>)}<button className={solarPaused ? "active pause" : "pause"} aria-pressed={solarPaused} onClick={() => setSolarPaused((value) => !value)}>{solarPaused ? "RESUME" : "PAUSE"}</button></>}
+        <div className="atlas-stage">
+          <div className="atlas-copy" aria-live="polite">
+            <div className="atlas-kicker"><span/>{selectedMoon ? "Moon of "+solarPlanet.name : isHalleySelected ? "1P / Halley" : sun ? "Solar System" : "Planet "+String(solarBodies.indexOf(solarPlanet)+1).padStart(2,"0")+" / Solar System"}</div>
+            <h1 className={body.name.length>7?"long-title":""}>{body.name}</h1>
+            <p className="atlas-type">{body.type}</p>
+            <p className="atlas-summary">{selectedMoon ? selectedMoon.state+"." : isHalleySelected ? halleyComet.summary : sun ? solarStar.summary : solarPlanet.summary}</p>
+            <dl className="atlas-facts">
+              {facts.map(([icon,label,value])=><div key={label}><dt><Icon name={icon}/>{label}</dt><dd>{value}</dd></div>)}
+            </dl>
+            <button className="atlas-detail" onClick={()=>setDetail(true)}><Icon name="star"/>View details</button>
+          </div>
+          {!orbit && canFocus ? <SolarGlobe key={body.id} id={body.id} name={body.name} onMoon={()=>selectSolar("moon")} /> :
+            <div className="atlas-orbits">
+              <SolarSystemCanvas selectedId={solarPlanetId} onSelect={selectSolar} mode={solarMode} speed={solarSpeed} paused={solarPaused}/>
+              <div className="orbit-controls">
+                <button aria-pressed={solarMode==="live"} onClick={()=>{setSolarMode("live");setSolarPaused(false);}}>Live</button>
+                <button aria-pressed={solarMode==="animation"} onClick={()=>{setSolarMode("animation");setSolarPaused(false);}}>Preview</button>
+                {solarMode==="animation" && <>{[1,6,24].map(value=><button key={value} aria-pressed={solarSpeed===value} onClick={()=>setSolarSpeed(value)}>{value}×</button>)}<button onClick={()=>setSolarPaused(!solarPaused)} aria-label={solarPaused?"Resume":"Pause"}><Icon name={solarPaused?"play":"pause"}/></button></>}
               </div>
-            </div>
-            <SolarSystemCanvas selectedId={solarPlanetId} onSelect={setSolarPlanetId} mode={solarMode} speed={solarSpeed} paused={solarPaused} />
-            <div className="solar-foot"><span>J2000 REAL-TIME APPROXIMATION · MOON ORBITS ENLARGED</span><span>1× = 0.45 SIMULATED DAYS / SEC</span></div>
-          </article>
-          <aside className="solar-inspector">
-            <div className="solar-planet-title"><span className={isHalleySelected ? "comet-orb" : isMoonSelected ? "moon-orb" : ""} style={{ "--planet-color": isHalleySelected ? halleyComet.color : selectedMoon?.color ?? solarPlanet.color, "--planet-accent": isHalleySelected ? halleyComet.accent : selectedMoon?.accent ?? solarPlanet.accent } as React.CSSProperties} /><div><small>{isHalleySelected ? halleyComet.english : selectedMoon?.english ?? solarPlanet.english} / SELECTED</small><h2>{isHalleySelected ? halleyComet.name : selectedMoon?.name ?? solarPlanet.name}</h2><p>{isHalleySelected ? halleyComet.type : selectedMoon?.type ?? solarPlanet.type}</p></div></div>
-            {selectedMoon ? <div className="solar-data-grid"><div><span>Parent planet</span><b>{solarPlanet.name}</b></div><div><span>Orbital period</span><b>{Math.abs(selectedMoon.orbitalPeriodDays).toFixed(3)} days{selectedMoon.orbitalPeriodDays < 0 ? " · retrograde" : ""}</b></div><div><span>Mean orbit distance</span><b>{selectedMoon.orbitDistanceKm.toLocaleString()} km</b></div><div><span>Radius</span><b>{selectedMoon.radiusEarth} R⊕</b></div></div> : isHalleySelected ? <div className="solar-data-grid"><div><span>Perihelion</span><b>{halleyComet.perihelionAu} AU</b></div><div><span>Aphelion</span><b>{halleyComet.aphelionAu} AU</b></div><div><span>Mean period</span><b>76.1 years</b></div><div><span>Eccentricity</span><b>{halleyComet.eccentricity}</b></div></div> : <div className="solar-data-grid"><div><span>Mean distance</span><b>{solarPlanet.au} AU</b></div><div><span>Orbital period</span><b>{solarPlanet.periodDays.toLocaleString()} days</b></div><div><span>Radius</span><b>{solarPlanet.radiusEarth} R⊕</b></div><div><span>Known moons</span><b>{solarPlanet.moons}</b></div></div>}
-            <div className="solar-climate"><span>{selectedMoon ? "PRIMARY COMPOSITION" : isHalleySelected ? "NUCLEUS / NEXT RETURN" : "TEMPERATURE PROFILE"}</span><b>{selectedMoon ? selectedMoon.composition : isHalleySelected ? `${halleyComet.nucleus} · ${halleyComet.nextReturn}` : solarPlanet.temperature}</b></div>
-            <p className={selectedMoon ? "solar-summary moon-summary" : "solar-summary"}>{selectedMoon ? <><span>ASTROBIOLOGY MODEL {selectedMoon.bioScore}%</span>{selectedMoon.state}. {selectedMoon.bioPrediction}</> : isHalleySelected ? halleyComet.summary : solarPlanet.summary}</p>
-            <div className="planet-picker" aria-label="Select a Solar System body">{solarBodies.map((body) => <button key={body.id} className={body.id === solarPlanetId ? "active" : ""} onClick={() => setSolarPlanetId(body.id)}><i style={{ background: body.color, boxShadow: `0 0 9px ${body.accent}` }} /><span>{body.name}</span></button>)}<button className={isHalleySelected ? "active" : ""} onClick={() => setSolarPlanetId(halleyComet.id)}><i className="comet-dot" /><span>Halley</span></button></div>
-            <p className="picker-label">FEATURED MOONS</p>
-            <div className="planet-picker moon-picker" aria-label="Select a featured moon">{solarMoons.map((moon) => <button key={moon.id} className={moon.id === solarPlanetId ? "active" : ""} onClick={() => setSolarPlanetId(moon.id)}><i style={{ background: moon.color, boxShadow: `0 0 8px ${moon.accent}` }} /><span>{moon.name}</span><small>{solarBodies.find((body) => body.id === moon.parentId)?.name}</small></button>)}</div>
-          </aside>
+            </div>}
+        </div>
+        <div className="atlas-rail" role="group" aria-label="Choose a Solar System body">
+          <button className="rail-step" aria-label="Previous body" onClick={()=>stepSolar(-1)}><Icon name="down"/></button>
+          <div className="atlas-thumbs" ref={strip}>
+            {allBodies.map(item=><button key={item.id} data-body={item.id} title={"parentId" in item ? "Moon of "+solarBodies.find(b=>b.id===item.parentId)?.name:item.name} aria-pressed={body.id===item.id} onClick={()=>chooseThumbnail(item.id)}>
+              <i style={{"--tone":item.color,backgroundImage:("parentId" in item && item.id!=="moon")||item.id==="halley"?undefined:"url(/atlas/"+item.id+"-mini.webp)"} as React.CSSProperties} />
+              {item.id==="moon"?"Moon":item.id==="halley"?"Halley":item.name}
+            </button>)}
+          </div>
+          <button className="rail-step" aria-label="Next body" onClick={()=>stepSolar(1)}><Icon name="down"/></button>
         </div>
       </section>
+      {detail && <dialog className="atlas-dialog" ref={el=>{if(el && !el.open)el.showModal();}} onClose={()=>setDetail(false)} onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close();}}>
+        <article>
+          <button aria-label="Close details" className="modal-close" onClick={()=>setDetail(false)}><Icon name="close"/></button>
+          <div className="atlas-kicker">{body.type}</div>
+          <h2>{body.name}</h2>
+          <p>{selectedMoon ? selectedMoon.composition+". "+selectedMoon.state+"." : isHalleySelected ? halleyComet.summary : sun ? solarStar.summary : solarPlanet.summary}</p>
+          <dl className="atlas-facts">{facts.map(([icon,label,value])=><div key={label}><dt><Icon name={icon}/>{label}</dt><dd>{value}</dd></div>)}</dl>
+          {selectedMoon ? <p>{selectedMoon.bioPrediction} <small>Illustrative astrobiology score {selectedMoon.bioScore}/100</small></p> : isHalleySelected ? <p>Nucleus · {halleyComet.nucleus}</p> : !sun && <p>Temperature · {solarPlanet.temperature}</p>}
+          {relatedMoons.length>0 && <div className="atlas-moons"><h3>Featured moons</h3>{relatedMoons.map(m=><button key={m.id} onClick={()=>{selectSolar(m.id);setDetail(false);}}>{m.name}</button>)}</div>}
+          <small>J2000 REAL-TIME APPROXIMATION · Orbit distances are compressed. Surface lighting and rotation are illustrative. Moon orbits are enlarged.</small>
+          <p className="atlas-source">Maps adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+        </article>
+      </dialog>}
 
       <section className="observatory" id="observatory">
         <div className="observatory-head">
-          <div><p className="eyebrow">LIVE SYSTEM / {system.id}</p><h1>{system.displayName ?? system.designation}</h1><code className="complete-designation">FULL DESIGNATION · {system.id} / {system.designation}</code><p>{system.summary}</p></div>
-          <div className="system-coordinates"><span>RA <b>{formatRa(system.raHours)}</b></span><span>DEC <b>{formatDec(system.decDeg)}</b></span><span>DIST <b>{system.distancePc.toFixed(1)} pc</b></span></div>
+          <div><p className="eyebrow">Model candidate · {system.id}</p><h1>{system.displayName ?? system.designation}</h1><code className="complete-designation">FULL DESIGNATION · {system.id} / {system.designation}</code><p>{system.summary}</p><p className="model-note">These systems are simulations. Their properties and possible life forms are speculative.</p></div>
+          <div className="system-tools"><label>System<select value={system.id} onChange={e=>chooseSystem(systems.find(s=>s.id===e.target.value)??system)}>{systems.map(s=><option key={s.id} value={s.id}>{s.designation}</option>)}</select></label><div className="system-coordinates"><span>RA <b>{formatRa(system.raHours)}</b></span><span>DEC <b>{formatDec(system.decDeg)}</b></span><span>DIST <b>{system.distancePc.toFixed(1)} pc</b></span></div></div>
         </div>
         <div className="observatory-grid">
           <article className="system-viewport">
+            <div className="candidate-mode">
+              <div className="atlas-switch" role="group" aria-label="Candidate view">
+                <button aria-pressed={!skyMap} onClick={()=>{setSkyMap(false);setFocus("planet")}}><Icon name="globe"/>3D view</button>
+                <button aria-pressed={skyMap} onClick={()=>setSkyMap(true)}><Icon name="orbit"/>Orbit map</button>
+              </div>
+              <button className="candidate-expand" aria-label="Full candidate view" onClick={()=>setExplorerTarget({system,planetId:planet.id,view:skyMap?"system":focus})}><Icon name="expand"/></button>
+            </div>
+            {!skyMap ? <div className="candidate-stage">
+              <CelestialExplorer3D key={system.id} presentation="embedded" system={system} initialPlanetId={planet.id}
+                onViewChange={setFocus} onSelectedPlanetChange={p=>setPlanetId(p.id)}
+                selectionPanelId="candidate-inspector"/>
+            </div> : <>
             <div className="viewport-toolbar"><div><i /> LIVE POSITION <span>{system.planets.length} PLANETS</span></div><div className="viewport-actions"><div className="mode-switch"><button className={mode === "live" ? "active" : ""} onClick={() => { setMode("live"); setSystemPaused(false); }}>LIVE POSITION</button><button className={mode === "animation" ? "active" : ""} onClick={() => setMode("animation")}>ORBIT PREVIEW</button></div>{mode === "animation" && <div className="speed-switch">{[1, 6, 24].map((value) => <button key={value} className={systemSpeed === value ? "active" : ""} aria-pressed={systemSpeed === value} onClick={() => setSystemSpeed(value)}>{value}×</button>)}<button className={systemPaused ? "active" : ""} aria-pressed={systemPaused} onClick={() => setSystemPaused((value) => !value)}>{systemPaused ? "RESUME" : "PAUSE"}</button></div>}</div></div>
             <OrbitCanvas system={system} selectedId={planet.id} onSelect={setPlanetId} mode={mode} speed={systemSpeed} paused={systemPaused} />
+            <div className="planet-tabs">{system.planets.map(p=><button key={p.id} aria-pressed={planet.id===p.id} onClick={()=>setPlanetId(p.id)}><i style={{background:p.orbitColor}}/>{p.code}</button>)}</div>
             <div className="viewport-foot"><span>FIELD OF VIEW: APPROX. {Math.max(...system.planets.map((item) => item.semiMajorAu)).toFixed(2)} AU</span><span>SLOW PREVIEW · 1× = 0.45 SIMULATED DAYS / SEC</span></div>
+            </>}
           </article>
-          <aside className="planet-inspector">
+          <aside className="planet-inspector" id="candidate-inspector">
+            {!skyMap && focus==="star" ? <>
+              <div className="inspector-title"><div><p>STELLAR MODEL / {system.id}</p><h2>{system.designation}</h2><small>{system.classification}</small></div></div>
+              <div className="planet-metrics">
+                <div><span>Mass</span><b>{system.starMass} M☉</b></div><div><span>Radius</span><b>{system.starRadius} R☉</b></div>
+                <div><span>Temperature</span><b>{system.temperatureK.toLocaleString("en-US")} K</b></div>
+                <div><span>Luminosity</span><b>{system.luminosity} L☉</b></div>
+              </div>
+              <div className="data-block compact"><p>MODEL DESCRIPTION</p><small>{system.summary}</small></div>
+            </> : <>
+            <button className="open-3d-explorer" onClick={() => setExplorerTarget({system,planetId:planet.id})}><span>{planet.code}</span><b>OPEN 3D VIEW</b></button>
             <div className="inspector-title"><span style={{ background: planet.orbitColor }} /><div><p>SELECTED BODY / {planet.id}</p><h2>{planet.displayName ?? planet.code}</h2><code>{system.id} / {system.designation} / {planet.id} / {planet.code}</code><small>{planet.type}</small></div></div>
             <div className="planet-metrics"><div><span>Mass</span><b>{planet.massEarth.toFixed(2)} M⊕</b></div><div><span>Radius</span><b>{planet.radiusEarth.toFixed(2)} R⊕</b></div><div><span>Orbital period</span><b>{planet.periodDays.toFixed(2)} days</b></div><div><span>Equilibrium temp.</span><b>{planet.equilibriumTemp} K</b></div></div>
             <div className="data-block"><p>PRIMARY COMPOSITION</p>{planet.composition.map((item) => <div className="composition" key={item.label}><span>{item.label}</span><i><b style={{ width: `${item.value}%`, background: item.color }} /></i><strong>{item.value}%</strong></div>)}</div>
             <div className="data-block compact"><p>ATMOSPHERE & STATE</p><b>{planet.atmosphere}</b><small>{planet.state}</small></div>
             <div className="bio-card"><div><span>ASTROBIOLOGY FORECAST</span><b>{planet.bioScore}%</b></div><i><b style={{ width: `${planet.bioScore}%` }} /></i><p>{planet.bioPrediction}</p></div>
             <div className="life-form-card"><span>SPECULATIVE LIFE MORPHOLOGY</span><p>{describeSpeculativeLife(planet)}</p><small>Creative environmental analogy only · not an observed organism or biosignature.</small></div>
-            <button className="open-3d-explorer" onClick={() => setExplorerTarget({ system, planetId: planet.id })}><span>IMMERSIVE CELESTIAL EXPLORATION</span><b>OPEN 3D VIEW ↗</b></button>
+            </>}
           </aside>
         </div>
       </section>
@@ -783,7 +920,7 @@ export default function Home() {
       <section className="discoveries" id="discoveries">
         <div className="section-title"><div><p className="eyebrow">PUBLISHED SYSTEMS</p><h2>Recently released candidates</h2></div><span>REVIEWED BEFORE PUBLICATION · LIVE DATA</span></div>
         <div className="system-list">
-          {systems.map((item, index) => <button key={item.id} className={item.id === system.id ? "system-row active" : "system-row"} onClick={() => chooseSystem(item)}><span className="system-index">{String(index + 1).padStart(2, "0")}</span><span><b>{item.designation}</b><small>{item.classification}</small></span><span><b>{item.planets.length}</b><small>PLANET CANDIDATES</small></span><span><b>{item.confidence}%</b><small>MODEL CONFIDENCE</small></span><span><b>{item.distancePc.toFixed(1)} pc</b><small>{item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("en-GB") : "PENDING"}</small></span><span>OPEN SYSTEM →</span></button>)}
+          {systems.map((item, index) => <button key={item.id} className={item.id === system.id ? "system-row active" : "system-row"} onClick={() => chooseSystem(item)}><span className="system-index">{String(index + 1).padStart(2, "0")}</span><span><b>{item.designation}</b><small>{item.classification}</small></span><span><b>{item.planets.length}</b><small>PLANET CANDIDATES</small></span><span><b>{item.confidence}%</b><small>MODEL CONFIDENCE</small></span><span><b>{item.distancePc.toFixed(1)} pc</b><small>{item.publishedAt ? new Date(item.publishedAt).toLocaleDateString("en-GB") : "PENDING"}</small></span><span>OPEN SYSTEM</span></button>)}
         </div>
       </section>
 
@@ -795,7 +932,7 @@ export default function Home() {
           <div><b>{String(registryShowcase.length || 50).padStart(2, "0")}</b><span>ILLUSTRATIVE HOLDER STORIES</span><p>These profiles preview how a consented holder story can appear. Verified customer stories are published only after explicit permission. We thank every future participant who chooses to share their commitment and joy.</p></div>
         </div>
         <div className="registry-showcase-grid" aria-label="Fifty illustrative celestial holder stories with interactive planet previews">
-          {registryShowcase.map((entry) => {
+          {registryShowcase.slice(0,archiveLimit).map((entry) => {
             const previewAvailable = systems.some((item) => item.id === entry.systemId && item.planets.some((candidate) => candidate.id === entry.planetId));
             return <article key={entry.registryCode}>
             <span>{String(entry.sequence).padStart(2, "0")}</span>
@@ -812,20 +949,21 @@ export default function Home() {
             <time dateTime={entry.previewedAt}>{new Date(entry.previewedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}</time>
           </article>})}
         </div>
+        {registryShowcase.length>6 && <button className="archive-more" aria-expanded={archiveLimit>6} onClick={()=>setArchiveLimit(archiveLimit>6?6:registryShowcase.length)}>{archiveLimit>6?"Show fewer stories":"Browse all "+registryShowcase.length+" stories"}</button>}
       </section>
 
       <section className="registry-section" id="registry">
-        <div className="registry-copy"><p className="eyebrow">ONE LIFE / ONE PRIVATE REGISTRY</p><h2>Place a name<br /><em>into lasting orbit.</em></h2><p>Each person may purchase only once in their lifetime, for someone who truly matters. The giver and recipient share one stellar-system number, a personalised certificate, a dedicated 3D animation and every future research update.</p><a className="registry-guide-link" href="/guide">DISCOVER HOW THE ONE-LIFE REGISTRY WORKS →</a><button onClick={() => setRegistryOpen(true)}>HAVE A REGISTRY NUMBER? OPEN YOUR SYSTEM →</button></div>
+        <div className="registry-copy"><p className="eyebrow">ONE LIFE / ONE PRIVATE REGISTRY</p><h2>Place a name<br /><em>into lasting orbit.</em></h2><p>Each person may purchase only once in their lifetime, for someone who truly matters. The giver and recipient share one stellar-system number, a personalised certificate, a dedicated 3D animation and every future research update.</p><a className="registry-guide-link" href="/guide">DISCOVER HOW THE ONE-LIFE REGISTRY WORKS</a><button onClick={() => setRegistryOpen(true)}>HAVE A REGISTRY NUMBER? OPEN YOUR SYSTEM</button></div>
         <div className="package-list">{packages.map((item, index) => <article key={item.id} className={index === 1 ? "package-card featured" : "package-card"}><div><span>{item.name}</span>{index === 1 && <i>RECOMMENDED</i>}</div><h3>US$ {item.priceUsd.toLocaleString()}</h3><p>{item.description}</p><ul>{item.features.map((feature) => <li key={feature}>＋ {feature}</li>)}</ul><button onClick={() => { setOrderPlan(item); setOrderDone(null); setOrderBusy(false); }}>SELECT THIS PLAN</button></article>)}</div>
       </section>
 
-      <footer><div className="brand"><span className="brand-sigil small">N</span><span><b>NOCTUA</b><small>CELESTIAL RESEARCH LAB</small></span></div><p>Model outputs are provided for education, research hypotheses and private memorial use. Private registry names are not official IAU designations.</p><div className="footer-links"><a href="/guide">How it works</a><a href="/resources">Astronomy institutions</a></div></footer>
+      <footer><div className="brand"><span className="brand-sigil small">N</span><span><b>NOCTUA</b><small>CELESTIAL RESEARCH LAB</small></span></div><p>Model outputs are provided for education, research hypotheses and private memorial use. Private registry names are not official IAU designations.</p><div className="footer-links"><a href="https://www.solarsystemscope.com/textures/">Maps by Solar System Scope</a><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0 · adapted</a><a href="/guide">How it works</a><a href="/resources">Astronomy institutions</a></div></footer>
 
       {orderPlan && <div className="modal-shell" onMouseDown={() => !orderBusy && setOrderPlan(null)}><section className="order-modal gift-order-modal" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" disabled={orderBusy} onClick={() => setOrderPlan(null)}>×</button>{orderDone ? <div className="order-success"><span>✓</span><p>REGISTRY ORDER CREATED</p><h2>{orderDone}</h2><small>Your unique registry number and animation access will be issued after payment confirmation.</small><button onClick={() => setOrderPlan(null)}>DONE</button></div> : <form onSubmit={submitOrder}><p className="eyebrow">ONE LIFE / ONE CELESTIAL GIFT</p><h2>{orderPlan.name} Plan · US$ {orderPlan.priceUsd.toLocaleString()}</h2><div className="lifetime-order-note"><b>ONE PURCHASE, FOR A LIFETIME</b><span>Every purchaser may create one NOCTUA registry in their lifetime—reserved for someone who truly matters.</span></div><div className="order-target"><span>REGISTRY TARGET</span><b>{system.designation} · {planet.code.split(" ").at(-1)}</b></div><label>Memorial name<input name="desiredName" required maxLength={40} placeholder="e.g. Asteria" /></label><div className="gift-field-grid"><label>Your full name<input name="purchaserName" required maxLength={60} autoComplete="name" /></label><label>Your email<input name="email" required type="email" autoComplete="email" /></label><label>Recipient’s full name<input name="ownerName" required maxLength={60} /></label><label>Recipient’s email<input name="recipientEmail" required type="email" /></label></div><label>Dedication<textarea name="dedication" maxLength={240} rows={3} placeholder="A sentence to preserve for the person receiving this star" /></label><label className="lifetime-confirm"><input name="lifetimeConsent" required type="checkbox" /><span>I understand that I may purchase only once in my lifetime, and that this registry is a private symbolic gift rather than an official IAU designation.</span></label><div className="secure-payment"><div><span>SECURE CHECKOUT</span><b>ECPay</b></div><p>Credit card · ATM · convenience-store code · mobile payment</p><small>Plans are priced in USD. ECPay settles the fixed catalog equivalent in New Taiwan dollars because its payment API supports TWD only. NOCTUA never receives or stores your card number.</small></div><button className="primary-action" type="submit" disabled={orderBusy}>{orderBusy ? "PREPARING SECURE CHECKOUT…" : `PROCEED TO PAYMENT · US$ ${orderPlan.priceUsd.toLocaleString()} →`}</button><p className="payment-terms">Your contribution supports continued modelling and research updates for the registered system.</p></form>}</section></div>}
 
-      {registryOpen && <div className="modal-shell" onMouseDown={() => setRegistryOpen(false)}><section className={registry ? "owner-modal active" : "owner-modal"} onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => { setRegistryOpen(false); setRegistry(null); }}>×</button>{!registry ? <form onSubmit={lookupRegistry}><p className="eyebrow">HOLDER ACCESS</p><h2>Open your private system</h2><p>Enter the NOCTUA registry number shared with both the purchaser and recipient after payment confirmation.</p><div className="demo-owner-account"><div><span>DEMO HOLDER ACCOUNT</span><b>Asteria Noctua</b><small>Example holder · Starlight archive</small></div><code>{DEMO_OWNER_REGISTRY_CODE}</code><button type="button" onClick={openDemoRegistry}>OPEN DEMO SYSTEM →</button></div><div className="owner-account-divider"><span>OR USE A HOLDER REGISTRY NUMBER</span></div><label>Registry number<input value={registryCode} onChange={(event) => setRegistryCode(event.target.value.toUpperCase())} required placeholder="NOR-XXXXXXXX" /></label>{registryError && <span className="form-error">{registryError}</span>}<button className="primary-action" type="submit">VERIFY & OPEN →</button></form> : <div className="owner-experience"><div className="owner-sky"><OrbitCanvas system={registry.system} selectedId={registry.system.planets[0].id} onSelect={() => undefined} mode="animation" ownerLabel={registry.order.desiredName} /></div><div className="owner-certificate"><p>NOCTUA PRIVATE REGISTRY</p><h2>{registry.order.desiredName}</h2><span>GIFTED BY {registry.order.purchaserName} · FOR {registry.order.ownerName}</span><div><small>UNIQUE STELLAR-SYSTEM REGISTRY</small><b>{registry.order.registryCode}</b><small>SCIENTIFIC DESIGNATION</small><b>{registry.system.designation}</b></div>{registry.order.dedication && <blockquote>“{registry.order.dedication}”</blockquote>}<div className="holder-update-feed"><div className="holder-update-head"><span>RESEARCH UPDATE ARCHIVE</span><a href={`/guide?system=${encodeURIComponent(registry.system.id)}`}>VIEWING GUIDE ↗</a></div>{registry.updates.length ? registry.updates.slice(0, 3).map((update) => <article key={update.id}><small>{new Date(update.publishedAt).toLocaleDateString("en-GB")}</small><b>{update.title}</b><p>{update.summary}</p><em>{update.symbolicMeaning}</em></article>) : <p className="holder-update-empty">New progress will appear here for both the purchaser and recipient.</p>}</div><button className="owner-3d-button" onClick={() => setExplorerTarget({ system: registry.system, planetId: registry.system.planets[0].id, ownerLabel: registry.order.desiredName, registryCode: registry.order.registryCode })}>OPEN PRIVATE SYSTEM IN 3D ↗</button><button onClick={() => { setRegistry(null); setRegistryCode(""); }}>BACK TO LOOKUP</button></div></div>}</section></div>}
+      {registryOpen && <div className="modal-shell" onMouseDown={() => setRegistryOpen(false)}><section className={registry ? "owner-modal active" : "owner-modal"} onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" onClick={() => { setRegistryOpen(false); setRegistry(null); }}>×</button>{!registry ? <form onSubmit={lookupRegistry}><p className="eyebrow">HOLDER ACCESS</p><h2>Open your private system</h2><p>Enter the NOCTUA registry number shared with both the purchaser and recipient after payment confirmation.</p><div className="demo-owner-account"><div><span>DEMO HOLDER ACCOUNT</span><b>Asteria Noctua</b><small>Example holder · Starlight archive</small></div><code>{DEMO_OWNER_REGISTRY_CODE}</code><button type="button" onClick={openDemoRegistry}>OPEN DEMO SYSTEM</button></div><div className="owner-account-divider"><span>OR USE A HOLDER REGISTRY NUMBER</span></div><label>Registry number<input value={registryCode} onChange={(event) => setRegistryCode(event.target.value.toUpperCase())} required placeholder="NOR-XXXXXXXX" /></label>{registryError && <span className="form-error">{registryError}</span>}<button className="primary-action" type="submit">VERIFY & OPEN</button></form> : <div className="owner-experience"><div className="owner-sky"><OrbitCanvas system={registry.system} selectedId={registry.system.planets[0].id} onSelect={() => undefined} mode="animation" ownerLabel={registry.order.desiredName} /></div><div className="owner-certificate"><p>NOCTUA PRIVATE REGISTRY</p><h2>{registry.order.desiredName}</h2><span>GIFTED BY {registry.order.purchaserName} · FOR {registry.order.ownerName}</span><div><small>UNIQUE STELLAR-SYSTEM REGISTRY</small><b>{registry.order.registryCode}</b><small>SCIENTIFIC DESIGNATION</small><b>{registry.system.designation}</b></div>{registry.order.dedication && <blockquote>“{registry.order.dedication}”</blockquote>}<div className="holder-update-feed"><div className="holder-update-head"><span>RESEARCH UPDATE ARCHIVE</span><a href={`/guide?system=${encodeURIComponent(registry.system.id)}`}>VIEWING GUIDE</a></div>{registry.updates.length ? registry.updates.slice(0, 3).map((update) => <article key={update.id}><small>{new Date(update.publishedAt).toLocaleDateString("en-GB")}</small><b>{update.title}</b><p>{update.summary}</p><em>{update.symbolicMeaning}</em></article>) : <p className="holder-update-empty">New progress will appear here for both the purchaser and recipient.</p>}</div><button className="owner-3d-button" onClick={() => setExplorerTarget({ system: registry.system, planetId: registry.system.planets[0].id, ownerLabel: registry.order.desiredName, registryCode: registry.order.registryCode })}>OPEN PRIVATE SYSTEM IN 3D</button><button onClick={() => { setRegistry(null); setRegistryCode(""); }}>BACK TO LOOKUP</button></div></div>}</section></div>}
 
-      {explorerTarget && <CelestialExplorer3D system={explorerTarget.system} initialPlanetId={explorerTarget.planetId} ownerLabel={explorerTarget.ownerLabel} registryCode={explorerTarget.registryCode} onClose={() => setExplorerTarget(null)} />}
+      {explorerTarget && <CelestialExplorer3D system={explorerTarget.system} initialView={explorerTarget.view} initialPlanetId={explorerTarget.planetId} ownerLabel={explorerTarget.ownerLabel} registryCode={explorerTarget.registryCode} onClose={() => setExplorerTarget(null)} />}
     </main>
   );
 }

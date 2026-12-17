@@ -135,10 +135,12 @@ test("seeds and exposes a one-click demo holder account", async () => {
 });
 
 test("creates Lily Chen's USD Archivist dedication and downloadable English portfolio", async () => {
-  const [page, gift, giftCss, universe, pricing, admin, checkout, resultPage, portfolioScript, bookScript] = await Promise.all([
+  const [page, gift, giftExperience, giftCss, explorer, universe, pricing, admin, checkout, resultPage, portfolioScript, bookScript] = await Promise.all([
     readFile(new URL("../app/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/gift/lily-chen/page.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../app/gift/lily-chen/LilySystemExperience.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/gift/lily-chen/lily.module.css", import.meta.url), "utf8"),
+    readFile(new URL("../app/components/CelestialExplorer3D.tsx", import.meta.url), "utf8"),
     readFile(new URL("../lib/universe.ts", import.meta.url), "utf8"),
     readFile(new URL("../lib/pricing.ts", import.meta.url), "utf8"),
     readFile(new URL("../app/admin/page.tsx", import.meta.url), "utf8"),
@@ -157,6 +159,7 @@ test("creates Lily Chen's USD Archivist dedication and downloadable English port
   assert.match(resultPage, /amountUsd/);
   assert.match(universe, /SYS-LC-2026/);
   assert.match(universe, /NOCTUA-LILY-0724/);
+  assert.match(universe, /starMass: 1\.11, starRadius: 1\.12, temperatureK: 6260, luminosity: 1\.72/);
   assert.match(universe, /registryCode: "NOCTUA-LILY-0724"/);
   assert.match(universe, /ownerName: "Lily Chen"/);
   assert.match(universe, /purchaserName: "Xie Yao Zhong"/);
@@ -167,15 +170,86 @@ test("creates Lily Chen's USD Archivist dedication and downloadable English port
   assert.match(gift, /Download the complete portfolio/);
   assert.match(gift, /Celestial dedication certificate/);
   assert.match(gift, /A5 celestial keepsake book/);
+  assert.match(gift, /LilySystemExperience/);
+  assert.match(giftExperience, /presentation="embedded"/);
+  assert.match(giftExperience, /initialView="system"/);
+  assert.match(giftExperience, /PL-LC-2026-C/);
+  assert.match(giftExperience, /NOCTUA-LILY-0724 d/);
+  assert.match(giftExperience, /type LifeMorphologyModel/);
+  assert.match(giftExperience, /function SpeculativeLifeModel/);
+  assert.match(giftExperience, /className=\{styles\.planetInsightCard\}/);
+  assert.match(giftExperience, /aria-live="polite"/);
+  assert.match(giftExperience, /handleSelectedPlanetChange/);
+  assert.match(giftExperience, /function StarInformationCard/);
+  assert.match(giftExperience, /activeView === "star"/);
+  assert.match(giftExperience, /NOCTUA-LILY-0724 A/);
+  assert.match(giftExperience, /F8 V yellow-white main-sequence star/);
+  assert.match(giftExperience, /Math\.sqrt\(lilySystem\.luminosity\)/);
+  assert.match(giftExperience, /No catalogue cross-match has been established/);
+  assert.match(giftExperience, /radiusSolar: 1\.12/);
+  assert.match(giftExperience, /DISTANCE CONV\./);
+  assert.match(giftExperience, /lily-celestial-information/);
+  assert.match(giftExperience, /scrollIntoView/);
+  assert.match(giftExperience, /max-width: 900px/);
+  assert.match(giftExperience, /SYNTHETIC MODEL/);
+  assert.match(giftExperience, /This index is not a probability of life/);
+  assert.match(giftExperience, /Pelagic pressure-sensing swimmer/);
+  assert.match(giftExperience, /Cryopelagic filter drifter/);
+  assert.match(giftExperience, /Sub-ice brine filament colony/);
+  assert.match(giftExperience, /No organism rendered/);
+  assert.match(giftExperience, /hypothetical icy moon/);
+  assert.equal((giftExperience.match(/"PL-LC-2026-[B-E]": \{/g) ?? []).length, 4);
+  assert.match(explorer, /IntersectionObserver/);
+  assert.match(explorer, /prefers-reduced-motion: reduce/);
+  assert.match(explorer, /Math\.sqrt\(1 - eccentricity \* eccentricity\)/);
+  assert.match(explorer, /isLilyOcean/);
+  assert.match(explorer, /isLilyGiant/);
+  assert.match(explorer, /onSelectedPlanetChange/);
+  assert.match(explorer, /export type ExplorerViewMode/);
+  assert.match(explorer, /onViewChange/);
+  assert.match(explorer, /aria-pressed=\{view === mode\}/);
+  assert.match(explorer, /aria-pressed=\{selected\.id === planet\.id\}/);
+  assert.match(explorer, /aria-controls=\{selectionPanelId\}/);
   assert.doesNotMatch(gift, /NOCTUA-LILIUM-0721|NOR-LILY2026/);
   assert.match(gift, /SCIENTIFIC INTEGRITY/);
   assert.match(giftCss, /\.hero/);
+  assert.match(giftCss, /\.modelStage/);
+  assert.match(giftCss, /celestial-explorer--embedded/);
+  assert.match(giftCss, /\.planetInsightCard/);
+  assert.match(giftCss, /\.lifeModelSvg/);
+  assert.match(giftCss, /\.starInsightCard/);
+  assert.match(giftCss, /\.starModelStage/);
+  assert.match(giftCss, /stellarBreath/);
+  assert.match(giftCss, /@media\(max-width:720px\)/);
+  assert.match(giftCss, /grid-template-columns:minmax\(0,1fr\) clamp\(340px,30vw,410px\)/);
+  assert.match(giftCss, /\.planetInsightCard\{position:relative;inset:auto;[\s\S]*?grid-area:card/);
+  assert.match(giftCss, /@media\(max-width:900px\)\{\.hero\{grid-template-areas:"model" "card" "copy" "meta"/);
+  assert.match(giftCss, /\.planetInsightCard\{height:auto;max-height:none;margin-top:18px;overflow:visible\}/);
   assert.match(portfolioScript, /PRIVATE COMMEMORATIVE/);
   assert.match(portfolioScript, /NOCTUA PRIVATE ARCHIVE AUTHENTICATION/);
   assert.match(portfolioScript, /Noctua Archive Office/);
   assert.match(portfolioScript, /Noctua Celestial Lab/);
   assert.match(portfolioScript, /Institutional marks are typographic archive marks/);
+  assert.match(portfolioScript, /def draw_private_archive_seal/);
+  assert.match(portfolioScript, /CERTIFICATE_NUMBER = REGISTRY/);
+  assert.match(portfolioScript, /fontName=ASSOCIATION_SCRIPT/);
+  assert.match(portfolioScript, /singular expression of devotion/);
+  assert.match(portfolioScript, /internal authority of the NOCTUA Private/);
+  assert.match(portfolioScript, /continuing research with no planned end date/);
+  assert.match(portfolioScript, /each meaningful development with professional care/);
+  assert.match(portfolioScript, /CELESTIAL PORTRAIT \/ COMMEMORATIVE ARTWORK/);
+  assert.match(portfolioScript, /ARCHIVE SERIES/);
+  assert.match(portfolioScript, /STEWARDSHIP PLEDGE/);
+  assert.match(portfolioScript, /CONTINUING \/ NO PLANNED END/);
+  assert.match(portfolioScript, /external scientific accreditation/);
+  assert.match(portfolioScript, /COLLECTOR COPY 01 \/ 01/);
+  assert.match(portfolioScript, /ONE OF ONE/);
+  assert.match(portfolioScript, /PRIVATE REGISTRY/);
+  assert.match(portfolioScript, /MODEL SYSTEM/);
+  assert.match(portfolioScript, /RECIPIENT/);
+  assert.match(portfolioScript, /\["Radius", "1\.12 R_sun", "Stefan-Boltzmann-consistent prior"\]/);
   assert.match(bookScript, /One giver\. One recipient\. One lifetime\./);
+  assert.match(bookScript, /\("RADIUS", "1\.12 R_sun"\)/);
   assert.match(bookScript, /golden-angle low-discrepancy/);
   assert.match(bookScript, /ERROR_CORRECT_H/);
   assert.match(bookScript, /pages\) != 20/);
@@ -245,8 +319,8 @@ test("adds a binary-star candidate, complete orbital labels, and a Sun-centred d
   assert.match(explorer, /createBinaryOrbitPath/);
   assert.match(explorer, /primarySeparation/);
   assert.match(explorer, /MUTUAL BARYCENTRIC ORBIT/);
-  assert.match(explorer, /const oceanic/);
-  assert.match(explorer, /const molten/);
+  assert.match(explorer, /worlds\.create\(selected,1\.62\)/);
+  assert.match(explorer, /worlds\.create\(planet,bodySize\)/);
   assert.match(experience, /\.universe-distance-map/);
   assert.match(experience, /\.binary-star-mark/);
 });
@@ -331,7 +405,7 @@ test("ships the immersive WebGL celestial explorer", async () => {
   assert.match(explorer, /HABITABLE ZONE/);
   assert.match(explorer, /DRAG TO ROTATE/);
   assert.match(explorer, /webglcontextlost/);
-  assert.match(explorer, /INITIALISING VERIFIED 3D MODEL/);
+  assert.match(explorer, /LOADING 3D MODEL/);
   assert.match(explorer, /targetFrameMs = lowPower \? 1000 \/ 30 : 1000 \/ 50/);
   assert.match(explorer, /systemMeshesRef/);
   assert.match(page, /IntersectionObserver/);
@@ -384,4 +458,59 @@ test("ships the social preview and no ChatGPT authentication helper", async () =
   const packageJson = await readFile(new URL("../package.json", import.meta.url), "utf8");
   assert.doesNotMatch(packageJson, /react-loading-skeleton/);
   await assert.rejects(access(new URL("../app/chatgpt-auth.ts", import.meta.url)));
+});
+
+test("serves the rotating atlas and synthetic explorer maps",async()=>{
+  const {project}=await import("../app/components/globe.ts");
+  const colors=new Uint8ClampedArray(2048*1024*4);
+  for(let p=0;p<colors.length;p+=4) colors[p]=(p/4>>3)%256;
+  const render=project(60,"mars",0);
+  const initial=render({day:colors},0,0).slice();
+  assert.equal(initial[3],0);
+  assert.equal(initial[(30*60+30)*4+3],255);
+  assert.notDeepEqual(render({day:colors},.25,0),initial);
+  assert.deepEqual(render({day:colors},1,0),initial);
+  for(const key of ["sun","moon","mercury","venus","earth","mars","jupiter","saturn","uranus","neptune"]){
+    await access(new URL("../public/atlas/"+key+"-mini.webp",import.meta.url));
+    await access(new URL("../public/atlas/"+({earth:"earth_daymap",venus:"venus_atmosphere"}[key]??key)+".jpg",import.meta.url));
+  }
+  for(const file of ["magma.webp","ice.webp","bands.webp","ocean.webp","basalt.webp","earth_nightmap.jpg","earth_clouds.jpg","saturn_ring_alpha.png","first-light.webp"])await access(new URL("../public/atlas/"+file,import.meta.url));
+});
+
+test("the projected orbit follows the 3D phase and closes after a period", async()=>{
+  const {orbitalPhase,projectedOrbit}=await import("../app/components/ephemeris.ts");
+  const elements={periodDays:23,epochAngleDeg:0,eccentricity:.37};
+  for(const days of [-108.4,0,4,11.5,23,520.6]){
+    const phase=orbitalPhase(elements,days);
+    const mean=(days/elements.periodDays)%1 * 2*Math.PI;
+    assert.ok(Math.abs(phase-elements.eccentricity*Math.sin(phase)-mean)<1e-9);
+    const p=projectedOrbit(elements,100,days,0,0);
+    const q=projectedOrbit(elements,100,days+elements.periodDays,0,0);
+    assert.ok(Math.hypot(p.x-q.x,p.y-q.y)<1e-8);
+    assert.ok(Math.abs(p.angle-phase)<1e-10);
+    if(days===0 || days===11.5) assert.ok(Math.abs(Math.hypot(p.x,p.y)-(days===0?63:137))<1e-8);
+  }
+});
+
+test("keeps planet materials consistent between Lily, public and compact views",async()=>{
+  const {planetProfile}=await import("../app/components/worldProfile.ts");
+  const world=(id,type,equilibriumTemp,state="")=>({id,type,equilibriumTemp,state,orbitColor:"#77c1d0",composition:[]});
+  const lily=[
+    world("PL-LC-2026-B","Rose-lit mineral terrestrial",720),
+    world("PL-LC-2026-C","Pearlescent ocean super-Earth",280,"faint ring system"),
+    world("PL-LC-2026-D","Lavender ringed gas giant",139,"Prominent rings"),
+    world("PL-LC-2026-E","Distant crystalline ice world",89),
+  ].map(planetProfile);
+  assert.deepEqual(lily.map(p=>p.kind),["magma","ocean","bands","ice"]);
+  assert.equal(planetProfile(world("PL-LC-2026-C","Habitable-zone ocean candidate",280)).ringWidth,lily[1].ringWidth);
+  assert.ok(lily[2].ringWidth>lily[1].ringWidth && lily[1].ringWidth>0);
+  assert.equal(planetProfile(world("hot","Hot gas giant",990)).kind,"bands");
+  assert.equal(planetProfile(world("desert","Desert double planet",338)).kind,"basalt");
+  assert.equal(new Set(lily.map(p=>p.seed)).size,4);
+  for(const key of ["magma","ice","bands","ocean","basalt"]){
+    for(const mode of ["relief","preview","orbit"]){
+      await access(new URL("../public/atlas/"+key+"-"+mode+".webp",import.meta.url));
+    }
+  }
+  await access(new URL("../public/atlas/weather-orbit.webp",import.meta.url));
 });

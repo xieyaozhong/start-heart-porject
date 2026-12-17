@@ -1,0 +1,403 @@
+
+
+.public-site > .modal-shell,.public-site>.celestial-explorer {position:fixed;inset:0;z-index:90}
+.public-site>.celestial-explorer{z-index:100;--info:min(34vw,465px);display:grid;grid-template-areas:"head head" "info model" "info list" "info controls";grid-template-columns:var(--info) minmax(0,1fr);grid-template-rows:76px minmax(0,1fr) auto auto;background:linear-gradient(#0409147d,#020713ba),url(/atlas/stars_milky_way.jpg) center/cover}
+.public-site>.celestial-explorer>:is(.explorer-header,.explorer-webgl,.explorer-info,.explorer-planet-list,.explorer-controls){position:relative;inset:auto;width:auto;transform:none}
+.public-site .explorer-header{grid-area:head;height:100%}
+.public-site .explorer-webgl{grid-area:model;min-height:0;min-width:0}
+.public-site .explorer-webgl canvas{position:absolute;inset:0}
+.public-site .explorer-vignette{display:none}
+.public-site .explorer-info{grid-area:info;pointer-events:auto;overflow:auto;padding:clamp(20px,3vw,52px);background:#060e1cbb;overflow-wrap:anywhere;border-right:1px solid var(--line)}
+.public-site .explorer-info h1{font-size:clamp(2rem,3.4vw,4rem)}
+.public-site .explorer-metrics {grid-template-columns:1fr 1fr;max-width:none}
+.public-site .explorer-info .explorer-description,.public-site .explorer-life-speculation {max-width:none;display:block;font:1rem/1.6 "Segoe UI",sans-serif!important;color:#adbed4!important}
+.public-site .explorer-model-code,.public-site .explorer-info>p:first-child,.public-site .explorer-metrics small,.public-site .explorer-time button,.public-site .explorer-subtitle,.public-site .explorer-planet-list button small,.public-site .explorer-controls>div:first-child,.public-site .explorer-life-speculation b,.public-site .explorer-info>span{font-size:.76rem;line-height:1.5;letter-spacing:.02em;color:#a6bbcf}
+.public-site .explorer-metrics b,.public-site .explorer-header nav button,.public-site .explorer-planet-list button b,.public-site .explorer-brand,.public-site .explorer-close {font-size:.89rem;color:#e2eaff}
+.public-site .explorer-header nav button.active,.public-site .explorer-time button.active {background:var(--gold);color:#0a101b}
+.public-site .explorer-planet-list{grid-area:list;display:flex;overflow:auto;justify-content:safe center;padding:10px 15px}
+.public-site .explorer-planet-list button{min-width:fit-content;transform:none;border-radius:10px}
+.public-site .explorer-controls{grid-area:controls;align-items:center;min-width:0;padding:8px 12px 20px}
+.public-site .explorer-time {max-width:100%;overflow:auto}
+.public-site .explorer-time button {flex-shrink:0}
+.celestial-explorer .explorer-error,.celestial-explorer .explorer-model-loading{pointer-events:none;z-index:2;background:#050b15ae}
+.public-site .explorer-error,.public-site .explorer-model-loading{grid-area:model}
+.celestial-explorer .explorer-error span {font-size:.9rem}
+.public-site .atlas-orbits .solar-canvas {mask-image:none}
+.globe-space:has(.satellite-orbit) .satellite-orbit {transition:opacity .2s}
+.atlas .globe-window:not(.expanded) .globe-space:has(.satellite-orbit){max-width:100%}
+.atlas .globe-window:not(.expanded) .globe-hint{bottom:10px}
+.public-site .atlas-dialog{z-index:100}
+.public-site .observatory,.public-site .discoveries,.public-site .registry-section,.public-site .registry-showcase,.public-site .universe-overview {padding-inline:var(--gutter);max-width:1760px}
+.public-site .observatory-head {gap:25px}
+.public-site .eyebrow,.public-site .complete-designation,.public-site .system-coordinates span,.public-site .section-title>span,.public-site .system-row small,.public-site .system-row>span:last-child,.public-site .system-index {font-size:.79rem;line-height:1.5;letter-spacing:.07em;color:#9eafc6}
+.public-site .eyebrow,.public-site .complete-designation {color:var(--gold)}
+.public-site .observatory-head h1 {font-size:clamp(2.2rem,4.6vw,5rem);overflow-wrap:anywhere}
+.public-site .observatory-head>div>p:not(.eyebrow),.public-site .universe-overview-head>p,.public-site .universe-record-copy,.public-site .registry-showcase-head p,.public-site .registry-copy>p:not(.eyebrow){color:#b0bfd3;font-size:1rem;line-height:1.6;max-width:680px}
+.public-site .observatory-head>div>.model-note{font-size:.88rem!important;color:#90a4c1!important}
+.system-tools,.map-choose {display:grid;gap:14px;color:#bfcce1;font-size:.95rem}
+.system-tools select,.map-choose select {display:block;width:100%;margin-top:7px;padding:12px 36px 12px 14px;background:#101c2b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23dec290' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;color:#ffdfad;border:1px solid #d4e4fb40;border-radius:10px;appearance:none}
+.public-site .system-coordinates b {font-size:.89rem}
+.public-site .observatory-grid {grid-template-columns:minmax(0,1.8fr) minmax(350px,1fr)}
+.public-site .system-viewport {display:flex;flex-direction:column;min-width:0;align-self:start;position:sticky;top:78px}
+.public-site .observatory-grid {overflow:clip}
+.public-site .viewport-toolbar,.public-site .viewport-foot,.public-site .viewport-toolbar button,.public-site .viewport-actions button,.public-site .planet-inspector :is(.composition,.composition strong,.planet-metrics span,.inspector-title p,.inspector-title code,.data-block>p,.bio-card>div,.life-form-card>span,.life-form-card small,.open-3d-explorer span) {font-size:.78rem;line-height:1.45;color:#acbed5;letter-spacing:.025em}
+.public-site .viewport-toolbar,.public-site .viewport-foot {height:auto;flex-wrap:wrap;padding:14px 16px;gap:10px}
+.public-site .viewport-actions,.public-site .viewport-toolbar>div {flex-wrap:wrap;gap:8px}
+.public-site .viewport-toolbar button.active {color:#161511;background:var(--gold)}
+.public-site .planet-inspector {min-width:0;overflow-wrap:anywhere;background:linear-gradient(150deg,#0e1a2c,#07101d)}
+.public-site .planet-inspector .composition {grid-template-columns:minmax(85px,1fr) 1fr 44px}
+.public-site .planet-inspector :is(.open-3d-explorer,.planet-metrics b,.inspector-title small,.bio-card p,.life-form-card p,.data-block.compact>b,.data-block.compact>small){font-size:.96rem;line-height:1.5;color:#c2cfdf}
+.public-site .planet-inspector .open-3d-explorer {margin:0 0 22px;background:#e6c58e14;border-color:#e6c58e80}
+.public-site .planet-inspector .open-3d-explorer b {font-size:.92rem;color:var(--gold)}
+.public-site .planet-inspector .open-3d-explorer:hover{background:#e6c58e26}
+.planet-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:14px}
+.planet-tabs button,.archive-more,.public-site .universe-distance-record>button{font-size:.88rem;color:#d7dfed;border-radius:27px;padding:10px 16px;border:1px solid var(--line)}
+.planet-tabs button i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
+.planet-tabs button[aria-pressed=true],.planet-tabs button:hover,.archive-more:hover{background:#efce931a;border-color:#eaca9173;color:var(--gold)}
+.archive-more{display:block;margin:25px auto 0}
+.public-site .system-row {grid-template-columns:35px 1.8fr 1fr 1fr 1fr .8fr;gap:14px}
+.public-site .system-row b {font-size:1.16rem}
+.public-site .universe-distance-map {min-height:0;aspect-ratio:1.45;align-self:center;width:100%;border:none}
+.public-site .universe-range-ring {height:var(--ring-size);aspect-ratio:auto}
+.distance-ray {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#9ed9ff40;stroke-width:1}
+.active .distance-ray {stroke:#eec680b0;filter:drop-shadow(0 0 3px #edb15155)}
+.atlas-stage {scroll-margin-top:70px}
+.public-site .universe-system-point>button{min-width:0;padding:6px;display:block;border-radius:50%;background:#020914bd}
+.public-site .universe-system-point>button :is(b,small){display:none}
+.public-site .universe-system-point:focus-within,.public-site .universe-system-point:hover,.public-site .universe-system-point.active {z-index:5}
+.public-site .universe-system-point>button:is(:hover,:focus) b {display:block;position:absolute;left:50%;bottom:100%;transform:translateX(-50%);background:#071121;font-size:.8rem;white-space:nowrap;padding:6px}
+.public-site .solar-origin {z-index:1}
+.public-site .solar-origin small {display:none}
+.public-site .solar-origin b,.public-site .universe-range-ring>span,.public-site .universe-distance-map:after {font-size:.75rem;color:#aebed5}
+.public-site .universe-distance-record {min-width:0;display:block;background:#0a1422;overflow-wrap:anywhere}
+.map-choose{margin:0 0 24px}
+.public-site .universe-distance-record :is(code,small,.binary-system-badge),.public-site .registry-showcase-grid :is(code,small,time,.registry-name em,.registry-designation b,article>span),.public-site .registry-showcase-head span{font-size:.78rem;color:#a7b9d1;line-height:1.52;overflow-wrap:anywhere}
+.public-site .universe-distance-record>div b {font-size:.96rem}
+.public-site .registry-showcase-grid {max-height:none}
+.public-site .registry-showcase-grid .registry-designation {grid-template-columns:134px minmax(0,1fr)}
+.public-site .registry-section {grid-template-columns:1fr;padding-block:80px;gap:44px}
+.public-site .registry-copy h2 br {display:none}
+.public-site .registry-copy h2 em:before{content:" "}
+.public-site .package-list {gap:24px;align-items:stretch}
+.public-site .package-card,.public-site .package-card.featured {min-height:350px;padding:28px;transform:none}
+.public-site .package-card>div {font-size:1rem;flex-wrap:wrap;gap:8px}
+.public-site .package-card>div i {font-size:.76rem}
+.public-site .package-card p,.public-site .package-card ul,.public-site .package-card li {font-size:1rem;line-height:1.7;color:#afc0d4}
+.public-site .package-card ul {margin:18px 0 24px}
+.public-site .package-card>button,.public-site .registry-copy :is(button,a),.public-site .order-modal label,.public-site .owner-modal label,.public-site .modal-shell :is(button,small,p,code,b,span,label){font-size:.88rem;line-height:1.5}
+.public-site .modal-shell :is(input,textarea){font-size:1rem}
+.public-site .owner-modal.active {overflow:auto}
+.public-site>footer {padding:36px var(--gutter);font-size:.86rem;color:#a7b9ce;gap:24px}
+.public-site .footer-links{display:grid;gap:8px}
+.public-site .footer-links a {font-size:.83rem;color:#c1d0e4}
+.guide-page.public-site,.resources-page.public-site{overflow:clip}
+.public-site:is(.guide-page,.resources-page) :is(section,article) :is(p:not(.eyebrow),li,label,button,input,select,a,textarea) {font-size:1rem;line-height:1.65}
+.public-site:is(.guide-page,.resources-page) :is(section,article) :is(small,span){font-size:.84rem}
+.public-site:is(.guide-page,.resources-page) :is(section,article) :is(p,small){color:#aabbce}
+@media(max-width:1050px){
+ .public-site .observatory-grid {grid-template-columns:1fr}
+ .public-site .system-viewport{position:relative;top:0}
+ .public-site .observatory-head{align-items:start;flex-direction:column}
+ .system-tools {width:100%}
+ .public-site .system-coordinates{margin:0;justify-content:start;gap:16px}
+ .public-site .system-row{grid-template-columns:32px 1.4fr 1fr 1fr;width:100%}
+ .public-site .registry-showcase-grid article{grid-template-columns:32px 68px minmax(0,1fr);gap:12px}
+ .public-site .registry-showcase-grid :is(.registry-designation,time) {grid-column:3}
+ .public-site .universe-distance-map{max-width:740px;justify-self:center}
+}
+@media(max-width:850px){
+ .public-site>.celestial-explorer {grid-template-areas:"head" "model" "list" "controls" "info";grid-template-columns:100%;grid-template-rows:60px minmax(200px,1fr) auto auto minmax(115px,28dvh);overflow-y:auto}
+ .public-site .explorer-info{border-top:1px solid var(--line);padding:18px}
+ .public-site .explorer-controls>div:first-child,.public-site .explorer-close,.public-site .explorer-brand b {font-size:0}
+ .public-site .explorer-header {padding:0 10px;grid-template-columns:auto 1fr auto}
+ .public-site .explorer-header nav {justify-self:center}
+ .public-site .explorer-header nav button {min-width:auto;font-size:.75rem;padding:10px 8px}
+ .public-site .explorer-close:after {content:"×";font-size:1.15rem}
+ .public-site .explorer-controls>div:first-child {display:none}
+ .public-site .explorer-controls {padding:6px 10px}
+ .public-site .explorer-time button {min-width:auto;padding:8px;font-size:.75rem}
+ .public-site .package-list {grid-template-columns:1fr;gap:16px}
+ .public-site .package-card,.public-site .package-card.featured {min-height:0}
+ .public-site .package-card h3 {margin-top:12px}
+ .public-site .system-row {padding:18px 14px;grid-template-columns:1.4fr .7fr;overflow-wrap:anywhere}
+ .public-site .system-row :is(.system-index,span:nth-child(4)){display:none}
+ .public-site .registry-showcase-grid .registry-designation {grid-template-columns:1fr}
+ .public-site .registry-showcase-grid .registry-designation small {margin-top:5px}
+ .public-site .universe-distance-map{min-height:345px;aspect-ratio:auto}
+ .public-site .universe-range-ring{height:var(--ring-size);aspect-ratio:auto}
+ .public-site .universe-system-point>button{padding:3px}
+ .public-site .universe-distance-map:after {font-size:.68rem}
+ .public-site .universe-range-ring>span{display:none}
+
+ .public-site .registry-showcase-grid article {grid-template-columns:60px minmax(0,1fr)}
+ .public-site .registry-showcase-grid :is(.registry-designation,time){grid-column:2}
+ .public-site .registry-showcase-grid article>span{display:none}
+ .public-site .system-coordinates {gap:8px;grid-template-columns:1fr 1fr .7fr}
+ .public-site .system-coordinates b {font-size:.8rem}
+ .public-site .universe-distance-record {padding:24px 18px}
+ .public-site .universe-distance-record>div span {padding:9px}
+ .public-site .observatory,.public-site .registry-showcase,.public-site .universe-overview{padding-block:60px}
+ .public-site .registry-showcase-head,.public-site .universe-overview-head{display:grid;grid-template-columns:1fr;gap:20px}
+ .public-site .registry-showcase-head h2,.public-site .universe-overview-head h2,.public-site .registry-copy h2 {font-size:2.5rem}
+}
+@media(max-width:440px){
+ .atlas .globe-tools{top:58%}
+ .atlas-detail{white-space:nowrap}
+ .public-site .viewport-actions{display:flex;flex-wrap:wrap}
+ .public-site .registry-showcase-grid article{padding:14px 10px}
+ .atlas .orbit-controls button {font-size:.8rem;padding:8px}
+}
+.public-site {
+  --gold:#efd4a2;--amber:#e6bc7e;--muted:#99a9bf;--line:#c9e1ff24;--night:#050a14;
+  --gutter:clamp(24px,5.2vw,102px);--serif:Georgia,"Times New Roman",serif;
+  background:var(--night);color:#f3f5fb;overflow:clip;
+  font-family:"Segoe UI",Arial,sans-serif;
+}
+.public-site>section[id]{scroll-margin-top:78px}
+.public-site .atlas-nav {
+  height:78px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:30;background:#050912ee;backdrop-filter:blur(24px);border-bottom:1px solid #b1c5ed22;
+}
+.atlas-brand,.atlas-nav nav,.atlas-nav button,.atlas-access,.nav-more {display:flex;align-items:center}
+.atlas-brand {gap:13px;font:400 1.44rem var(--serif);letter-spacing:.23em;color:#fff7e8}
+.atlas-brand svg {color:var(--gold)}
+.atlas-nav nav{height:100%;gap:clamp(16px,2.4vw,50px)}
+.atlas-nav nav>a,.atlas-nav .nav-more>button,.nav-more a {position:relative;font-size:.94rem;color:#bac4d4;display:flex;align-items:center;height:100%;white-space:nowrap}
+.atlas-nav nav>a[aria-current],.atlas-nav nav a:hover,.atlas-nav .nav-more>button:hover {color:var(--gold)}
+.atlas-nav nav>a[aria-current]::after {content:"";height:2px;background:var(--gold);position:absolute;inset:auto 0 -1px}
+.atlas-access {font-size:.91rem;gap:10px;border:1px solid #e7c48c80;color:var(--gold);border-radius:999px;padding:10px 19px}
+.atlas-access svg {width:16px;height:16px}
+.atlas-access:hover {background:#f0d09414;border-color:var(--gold)}
+.nav-more {position:relative;height:100%}
+.nav-more button svg {width:16px;margin-left:6px}
+.nav-more>div {position:absolute;top:85%;right:-20px;min-width:200px;padding:7px;border-radius:14px;border:1px solid var(--line);background:#0b1321;box-shadow:0 10px 50px #0009}
+.nav-more a{height:auto;padding:12px}
+.nav-more a:hover {background:#ffffff08}
+.atlas-nav .nav-toggle {display:none}
+.atlas {
+  isolation:isolate;min-height:calc(100svh - 78px);display:flex;flex-direction:column;
+  padding:0 var(--gutter);overflow:clip;
+  background:radial-gradient(ellipse at 68% 40%,#0d2d52 0%,#08172d 30%,transparent 58%),linear-gradient(100deg,#040811 5%,#080e1c 70%,#040814);
+  border-bottom:1px solid var(--line);
+}
+.atlas:before,.globe-window.expanded:before {content:"";position:absolute;inset:-20%;background:center / cover url('/atlas/stars_milky_way.jpg');filter:brightness(2.2) saturate(1.4);opacity:.88;transform:rotate(-12deg);mix-blend-mode:screen;pointer-events:none;z-index:-1}
+.atlas:after {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#040811bd,transparent 54%),linear-gradient(0deg,#040813 0,transparent 32%)}
+.atlas-bar,.atlas-stage,.atlas-rail {width:min(100%,1660px);margin:0 auto}
+.atlas-bar,.atlas-switch,.atlas-switch button,.atlas-clock,.atlas-detail,.atlas-rail,.atlas-thumbs,.globe-hint,.globe-tools,.orbit-controls,.atlas-facts dt {display:flex;align-items:center}
+.atlas-bar {justify-content:space-between;padding-top:clamp(22px,3.6vh,50px);gap:12px;position:relative;z-index:2;pointer-events:none}
+.atlas-switch,.orbit-controls {border-radius:40px;background:#08111ed9;border:1px solid #e2edff36;padding:4px;gap:3px;pointer-events:auto}
+.atlas-switch button,.orbit-controls button {gap:8px;padding:8px 17px;border-radius:30px;font-size:.9rem;color:#adbace;line-height:1.4}
+.atlas-switch svg {width:18px;height:18px}
+.atlas-switch button[aria-pressed=true],.orbit-controls button[aria-pressed=true]{color:#ffdea0;background:#e1bd8121;box-shadow:inset 0 0 0 1px #f2c87f55}
+.atlas-switch button:hover,.orbit-controls button:hover {color:white;background-color:#ffffff12}
+.atlas-clock {gap:10px;font:600 .78rem "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.12em;color:#acedd9}
+.atlas-clock i {width:6px;height:6px;border-radius:50%;background:#80f4cb;box-shadow:0 0 10px #4affa599}
+.atlas-clock time {color:#c2ccdc;letter-spacing:.06em;font: .86rem Consolas,monospace;margin-left:6px}
+.atlas-stage {flex:1;display:grid;grid-template-columns:34% minmax(0,1fr);position:relative;align-items:center;min-height:clamp(510px,calc(100svh - 326px),980px)}
+.atlas-copy{position:relative;z-index:1;padding:34px 0 44px .75vw;max-width:455px;pointer-events:none}
+.atlas-kicker{display:flex;align-items:center;gap:12px;text-transform:uppercase;color:var(--gold);font-weight:500;font-size:.78rem;letter-spacing:.21em}
+.atlas-kicker span{width:32px;height:1px;background:#e9c489}
+.atlas-copy h1 {margin:14px 0 9px -5px;font:400 clamp(5.25rem,8.3vw,10.6rem)/.98 var(--serif);letter-spacing:-.058em;color:#fff9f0}
+.atlas-copy h1.long-title {font-size:clamp(3.3rem,5.8vw,8rem)}
+.atlas-type {color:#e6c691;margin:0;font:italic clamp(1.32rem,1.8vw,2rem)/1.3 var(--serif)}
+.atlas-summary,.atlas-dialog p {font-size:clamp(1rem,1.18vw,1.23rem);line-height:1.63;color:#b6c3d7;margin:20px 0;max-width:390px}
+.atlas-facts {display:grid;grid-template-columns:1fr 1fr;gap:18px 20px;padding:20px 0 0;border-top:1px solid #d4e6ff2e;max-width:400px}
+.atlas-facts dt {font-size:.875rem;color:#aebcd1;gap:8px}
+.atlas-facts dt svg {color:#dcc092;width:18px;height:18px}
+.atlas-facts dd {margin:4px 0 0 26px;font-size:1.16rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.atlas-detail {margin-top:26px;background:var(--gold);border-radius:30px;gap:10px;font-size:.94rem;color:#191710;padding:12px 23px;font-weight:600;pointer-events:auto}
+.atlas-detail:hover {background:#ffe6bd;transform:translateY(-2px)}
+.atlas-detail svg {width:17px;height:17px;fill:currentColor}
+.globe-window,.atlas-orbits {position:relative;width:100%;height:100%;min-width:0;display:grid;place-items:center}
+.globe-window {--disk:min(39vw,clamp(405px,58svh,820px));--halo:#347ddc55}
+.globe-window[data-world="saturn"]{--disk:min(23vw,41svh);--halo:#d0b48424}
+.globe-window[data-world="sun"]{--halo:#ffa53199}
+.globe-window:is([data-world="mars"],[data-world="venus"],[data-world="jupiter"]){--halo:#e08e5440}
+.globe-window.expanded {position:fixed;inset:0;z-index:60;isolation:isolate;background:#040813;--disk:min(77vw,80svh)}
+.globe-window.expanded[data-world="saturn"] {--disk:min(40vw,59svh)}
+body:has(.globe-window.expanded,.atlas-dialog[open],.public-site .modal-shell){overflow:hidden}
+.public-site .atlas:has(.expanded){z-index:50;overflow:visible}
+.globe-space {position:absolute;width:var(--disk);aspect-ratio:1;top:48%;left:48%;transform:translate(-50%,-50%) scale(var(--zoom));transition:transform .28s ease}
+.globe-disc {position:absolute;inset:0;border-radius:100%;box-shadow:0 0 70px 6px var(--halo),-5px -6px 24px -6px var(--halo)}
+.globe-disc canvas {position:relative;width:100%;height:100%;border-radius:100%;cursor:grab;touch-action:pan-y;background:center / contain no-repeat}
+.globe-disc canvas:active {cursor:grabbing}
+[data-world=earth] .globe-disc:after {content:"";position:absolute;inset:0;pointer-events:none;border-radius:100%;box-shadow:inset 3px 4px 6px #e0f5ff95, inset 12px 16px 32px #589def59, -3px -4px 7px #87ceffa6, -11px -11px 34px #267cfb63}
+.saturn-rings{position:absolute;inset:-62%;border-radius:50%;transform:rotate(-18deg) scaleY(.29);background:radial-gradient(closest-side,#8d8271 54%,#aa977b 62%,#ddd1b8 65%,#c1a984 66%,#dfd1b0 70%,#cfbd9c 75%,#edd9ac 76%,#d3c3a0 81%,#b8a680 84%,#837562 88%,#b4a48b 90%,#c2b299 94%,#695d52 95%,#d9cda8 99%);mask:radial-gradient(closest-side,transparent 53%,#0006 55%,#000 64% 85%,transparent 86% 88%,#000c 89% 97%,transparent 100%);pointer-events:none}
+.saturn-rings.near{clip-path:inset(50% 0 0)}
+.satellite-orbit{position:absolute;top:29%;left:-28%;width:156%;height:42%;border-radius:100%;border:1px solid #cbe2ff45;transform:rotate(-24deg)}
+.luna {position:absolute;top:23%;right:3%;width:10.2%;aspect-ratio:1;transform:translate(50%,-50%) rotate(24deg);background:center/contain no-repeat url('/atlas/moon-mini.webp');border-radius:50%;box-shadow:-2px -2px 10px #cce1ff44}
+.luna span {position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);color:#d4dfef;font-size:.89rem;letter-spacing:.08em}
+.luna:hover span {color:var(--gold)}
+.globe-tools {position:absolute;right:0;top:48%;transform:translateY(-50%);flex-direction:column;gap:9px}
+.globe-tools button,.globe-hint button,.rail-step {display:grid;place-items:center;color:#d7e0ef;background:#0b152488;border:1px solid #d5e7ff42;border-radius:50%;width:42px;height:42px;flex-shrink:0}
+.globe-tools button:hover,.globe-hint button:hover,.rail-step:hover {color:var(--gold);border-color:var(--gold)}
+.globe-tools button:disabled {opacity:.4;cursor:default}
+.globe-tools button:first-child {margin-bottom:14px}
+.globe-hint {position:absolute;gap:12px;bottom:16px;left:48%;transform:translateX(-50%);white-space:nowrap;font-size:.875rem;color:#bdcadc}
+.globe-hint button {width:34px;height:34px}
+.globe-hint svg {width:16px;stroke-width:2.5}
+.globe-hint span {height:14px;width:1px;background:#d7e4ff33}
+.expanded .globe-tools {right:4vw}
+.expanded .globe-space,.expanded .globe-hint {left:50%}
+.expanded .globe-hint {bottom:4vh}
+.atlas-rail {position:relative;gap:20px;border-top:1px solid #bacff033;padding:12px 0 clamp(16px,2.7vh,40px)}
+.atlas-thumbs {position:relative;flex:1;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.atlas-thumbs button {scroll-snap-align:center;position:relative;flex:0 0 calc(100% / 9);display:grid;justify-items:center;align-content:center;gap:10px;height:115px;font-size:.92rem;color:#a3b1c8;border-radius:14px}
+.atlas-thumbs button[aria-pressed=true]{color:var(--gold);background:linear-gradient(to top,#e4c2871a,transparent);box-shadow:inset 0 -2px #e9c589}
+.atlas-thumbs i {width:49px;aspect-ratio:1;display:block;position:relative;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--tone),#080d17 78%);background-size:cover;transition:transform .3s ease}
+.atlas-thumbs [data-body=sun] i{box-shadow:0 0 18px #ff991859}
+.atlas-thumbs [data-body=saturn] i:after{content:"";position:absolute;inset:37% -43%;border:4px solid #d1bc92;border-top-color:transparent;border-radius:50%;transform:rotate(-20deg)}
+.atlas-thumbs [data-body=halley] i {width:28px;box-shadow:-12px -6px 8px #81c9eccc,-22px -11px 10px #4db0df55}
+.atlas-thumbs button:hover {color:#fff}
+.atlas-thumbs button:hover i {transform:scale(1.1)}
+.rail-step:first-child svg {transform:rotate(90deg)}
+.rail-step:last-child svg {transform:rotate(-90deg)}
+.public-site .atlas-orbits .solar-canvas {width:100%;height:100%;position:absolute;inset:0;mask-image:radial-gradient(ellipse 69% 61%,black 60%,transparent)}
+.orbit-controls {position:absolute;bottom:14px}
+.orbit-controls button {padding:8px 13px}
+.public-site .atlas-dialog {position:fixed;inset:0;margin:auto;background:#0d1626;color:#f4efe9;width:min(92vw,540px);max-height:90dvh;border-radius:20px;border:1px solid var(--line)}
+.atlas-dialog article{padding:clamp(24px,4vw,42px)}
+.atlas-dialog::backdrop {background:#01050bd4;backdrop-filter:blur(9px)}
+.atlas-dialog h2 {font:3rem var(--serif);margin:12px 0}
+.atlas-dialog small,.atlas-dialog .atlas-source {display:block;font-size:.8rem;line-height:1.6;color:#a4b4ce}
+.atlas-dialog a,.atlas-moons button {color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.atlas-moons {margin:18px 0}
+.atlas-moons button {padding:8px 14px 8px 0}
+@media(max-width:1100px){
+ .atlas-nav .nav-toggle {display:flex;padding:10px;margin-right:-10px}
+ .atlas-access {margin-left:auto;margin-right:14px}
+ .atlas-nav nav {display:none}
+ .atlas-nav nav.is-open {position:absolute;top:100%;left:0;right:0;max-height:75dvh;overflow:auto;height:auto;background:#08101dfc;display:block;padding:12px var(--gutter) 24px;border-bottom:1px solid var(--line)}
+ .atlas-nav nav>a,.nav-more a{height:auto;padding:13px 0}
+ .atlas-nav .nav-more>button {display:none}
+ .nav-more{display:block;height:auto}
+ .nav-more>div{position:static;border:0;background:none;box-shadow:none;padding:0}
+ .atlas-thumbs button {flex-basis:calc(100% / 7)}
+ .atlas-stage {grid-template-columns:39% 61%}
+ .globe-window{--disk:min(35vw,55svh)}
+ .globe-tools {right:-14px}
+ .atlas-facts dt{font-size:.8rem}
+ .atlas-copy {padding-left:0}
+ .atlas-copy h1 {font-size:4.9rem}
+ .atlas-copy h1.long-title{font-size:3.7rem}
+}
+@media(max-width:800px){
+ .public-site{--gutter:20px}
+ .public-site .atlas-nav{height:64px}
+ .atlas-brand{font-size:1.12rem;gap:7px;letter-spacing:.18em}
+ .atlas-brand svg{width:34px}
+ .atlas-access {font-size:.8125rem;padding:8px 12px;gap:6px;margin-right:5px}
+ .atlas-switch button{font-size:.8125rem;padding:6px 11px;gap:5px}
+ .atlas-clock{font-size:.75rem;gap:6px}
+ .atlas-clock time{font-size:.76rem;margin-left:1px}
+ .atlas-bar{padding:18px 0 10px}
+ .atlas-stage{display:flex;flex-direction:column-reverse;min-height:0;justify-content:center}
+ .atlas-copy {display:grid;width:100%;max-width:570px;grid-template-columns:1fr auto;align-items:center;padding:10px 0 20px}
+ .atlas-kicker{font-size:.75rem}
+ .atlas-copy h1,.atlas-copy h1.long-title {grid-column:1;font-size:clamp(2.6rem,10vw,4.5rem);margin:7px 0}
+ .atlas-copy .atlas-type {font-size:1.14rem}
+ .atlas-summary,.atlas-copy .atlas-facts{grid-column:1/-1}
+ .atlas-summary {font-size:1rem;line-height:1.47;margin:12px 0;max-width:none}
+ .atlas-copy .atlas-facts{max-width:none;gap:10px 16px;padding-top:12px}
+ .atlas-facts dd{font-size:1rem}
+ .atlas-detail{grid-column:2;grid-row:1/4;padding:10px 15px;margin:0;font-size:.875rem;gap:6px}
+ .globe-window:not(.expanded),.atlas-orbits{--disk:min(63vw,44svh,410px);height:calc(var(--disk) + 80px)}
+ .atlas-orbits{min-height:360px}
+ .globe-window[data-world=saturn]:not(.expanded) .globe-space {width:36vw}
+ .globe-space {left:46%;top:43%}
+ .globe-tools{right:-7px;gap:7px}
+ .globe-tools button{width:36px;height:36px}
+ .globe-tools button:first-child{margin-bottom:3px}
+ .globe-hint{left:50%;bottom:1px}
+ .luna{width:13%}
+ .luna span{font-size:.77rem;bottom:calc(100% + 6px)}
+ .atlas-rail{gap:4px;padding:6px 0 12px}
+ .atlas-thumbs button{flex-basis:20%;font-size:.8125rem;gap:5px;height:82px}
+ .atlas-thumbs i{width:36px}
+ .rail-step{width:31px;height:31px}
+ .orbit-controls button{padding:7px 10px;font-size:.84rem}
+ .atlas-orbits .orbit-controls{bottom:0}
+}
+@media(max-width:540px){
+ .atlas-clock time{display:none}
+ .atlas-copy .atlas-facts {display:none}
+ .atlas-rail{margin-top:0}
+ .atlas-summary{margin-bottom:0}
+ .atlas-copy{padding-bottom:18px}
+ .atlas-switch button{padding:6px 9px}
+ .atlas-thumbs button{flex-basis:25%}
+ .atlas-copy h1.long-title {font-size:2.25rem;overflow-wrap:anywhere}
+ .atlas-copy .atlas-kicker {letter-spacing:.1em;gap:8px}
+ .atlas-copy .atlas-kicker span{width:16px}
+ .atlas-detail{padding:10px}
+ .atlas-copy .atlas-type{font-size:1rem}
+ .atlas-facts dd{margin-left:0}
+ .atlas-facts dt{font-size:.8125rem;gap:5px}
+ .atlas-dialog article{padding:24px}
+}
+@media(max-width:380px){
+ .public-site{--gutter:14px}
+ .atlas-brand{font-size:1rem}
+ .atlas-access svg,.atlas-detail svg{display:none}
+ .atlas-thumbs button{flex-basis:33.333%}
+}
+.public-site .explorer-info,.public-site .explorer-planet-list,.public-site .explorer-time {scrollbar-color:#534e43 transparent;scrollbar-width:thin}
+.public-site .atlas:has(.expanded) .atlas-copy,.public-site .atlas:has(.expanded) .atlas-rail,.public-site .atlas:has(.expanded) .atlas-bar{visibility:hidden}
+.public-site .atlas:has(.expanded) .globe-window{overflow:hidden}
+.public-site .atlas:not(:has(.expanded)) .globe-window[data-world=saturn] .globe-space{left:46%}
+@media(min-width:801px){
+ .atlas-stage{min-height:max(500px,min(43vw,59svh))}
+ .atlas .globe-window:not(.expanded){--disk:min(38vw,clamp(400px,55svh,810px))}
+ .atlas .globe-window[data-world=saturn]:not(.expanded){--disk:min(22vw,39svh)}
+}
+@media(min-width:801px) and (max-height:830px){
+ .atlas-bar{padding-top:20px}
+ .atlas-copy{padding-block:14px 26px}
+ .atlas-copy h1{font-size:clamp(4.4rem,7vw,6.5rem)}
+ .atlas-summary{margin:14px 0}
+ .atlas-facts{gap:12px;padding-top:14px}
+ .atlas-detail{margin-top:18px}
+ .atlas-thumbs button{height:96px}
+ .atlas-rail{padding-block:8px 14px}
+}
+@media(max-width:365px){
+ .atlas .globe-tools{top:60%}
+ .atlas .globe-tools button{height:31px;width:31px}
+ .atlas .globe-tools button:first-child{margin-bottom:0}
+ .atlas-switch button {padding-inline:7px}
+ .atlas .atlas-kicker {letter-spacing:.04em}
+ .atlas .atlas-kicker span{display:none}
+}
+
+/* The planet viewport owns its own coordinates and never covers its controls. */
+.sky-mount,.static-world{position:absolute;inset:0}
+.static-world{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:.875rem;color:#d6e2f3}
+.static-world img{width:90%;height:80%;object-fit:contain}
+.model-zoom{display:flex;flex-direction:column;gap:7px;position:absolute;right:14px;bottom:10px;z-index:2}
+.model-zoom button,.candidate-expand{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font:1.28rem/1 system-ui;color:#ebf2ff;background:#06101d9e;border:1px solid #b7daff55;cursor:pointer}
+.model-zoom button:hover,.candidate-expand:hover {color:#ffdfa3;border-color:currentColor}
+.celestial-explorer .explorer-planet-list button .world-icon{display:inline-block;width:29px;height:29px;background:center/100% 100% no-repeat;box-shadow:none}
+.celestial-explorer .explorer-controls>[hidden]{display:none}
+.candidate-mode{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:12px 16px;background:#070e1b;border-bottom:1px solid #a8c3df29}
+.candidate-stage{position:relative;height:clamp(535px,72svh,825px);isolation:isolate}
+.candidate-stage .celestial-explorer{position:absolute;display:grid;grid-template-areas:"head" "model" "list" "controls";grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-columns:100%;background:radial-gradient(ellipse at 52% 48%,#29497752,transparent 64%),linear-gradient(#050b16ae,#0209159c),url(/atlas/stars_milky_way.jpg) center/cover}
+.candidate-stage .celestial-explorer .explorer-brand,.candidate-stage .explorer-info{display:none}
+.candidate-stage .celestial-explorer>:is(.explorer-header,.explorer-webgl,.explorer-planet-list,.explorer-controls){position:relative;inset:auto;width:auto;transform:none;min-width:0;max-width:100%}
+.candidate-stage .celestial-explorer .explorer-header{display:flex;justify-content:center;background:transparent;padding:13px 0 6px;border:none}
+.candidate-stage .explorer-webgl{isolation:isolate}
+.candidate-stage .explorer-controls{padding:5px 12px 15px}
+.candidate-stage .explorer-planet-list button{gap:6px;padding:8px 10px;flex:none}
+.candidate-stage .explorer-planet-list button b{font-size:.8125rem}
+.candidate-stage .explorer-controls>div:first-child{display:none}
+.candidate-stage .explorer-header nav button {padding:9px 14px}
+.candidate-stage .explorer-controls .explorer-time button{min-width:max-content;padding:9px 12px}
+@media(max-width:650px){
+ .candidate-stage{height:clamp(442px,64svh,600px)}
+ .candidate-mode {padding:10px}
+ .model-zoom{right:7px;bottom:6px}
+ .model-zoom button{width:34px;height:34px}
+ .candidate-stage .explorer-controls .explorer-time button{padding:7px;min-width:36px}
+ .candidate-stage .explorer-controls .explorer-time button:first-child{min-width:64px}
+ .candidate-stage .explorer-header nav button{padding:8px 12px}
+}
+

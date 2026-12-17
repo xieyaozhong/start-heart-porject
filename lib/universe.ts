@@ -120,7 +120,7 @@ const initialSystems = [
     ],
   },
   {
-    system: { id: "SYS-LC-2026", designation: "NOCTUA-LILY-0724", displayName: null, classification: "F8V pearl-white main-sequence star", ...lilyModelPosition, starMass: 1.11, starRadius: 1.18, temperatureK: 6260, luminosity: 1.72, ageByr: 3.2, metallicity: 0.07, status: "published", confidence: 83, summary: "A four-planet candidate architecture prepared as the Lilium Aeternum private celestial dedication.", epochAt: "2026-07-21T00:00:00.000Z", publishedAt: "2026-07-21T00:00:00.000Z" },
+    system: { id: "SYS-LC-2026", designation: "NOCTUA-LILY-0724", displayName: null, classification: "F8V pearl-white main-sequence star", ...lilyModelPosition, starMass: 1.11, starRadius: 1.12, temperatureK: 6260, luminosity: 1.72, ageByr: 3.2, metallicity: 0.07, status: "published", confidence: 83, summary: "A four-planet candidate architecture prepared as the Lilium Aeternum private celestial dedication.", epochAt: "2026-07-21T00:00:00.000Z", publishedAt: "2026-07-21T00:00:00.000Z" },
     planets: [
       { id: "PL-LC-2026-B", code: "NOCTUA-LILY-0724 b", type: "Rose-lit mineral terrestrial", massEarth: 1.5, radiusEarth: 1.12, periodDays: 22.8, semiMajorAu: 0.163, eccentricity: 0.04, equilibriumTemp: 720, epochAngleDeg: 31, orbitColor: "#d87a78", composition: [{ label: "Silicates", value: 57, color: "#c98b72" }, { label: "Iron-nickel core", value: 36, color: "#a7aaad" }, { label: "Other", value: 7, color: "#7b6b78" }], atmosphere: "Thin sodium and mineral-vapour exosphere candidate", state: "Tidally influenced · rose-lit volcanic plains", bioScore: 1, bioPrediction: "Surface temperatures are too high for known life." },
       { id: "PL-LC-2026-C", code: "NOCTUA-LILY-0724 c", type: "Pearlescent ocean super-Earth", massEarth: 2.6, radiusEarth: 1.38, periodDays: 537.4, semiMajorAu: 1.34, eccentricity: 0.05, equilibriumTemp: 280, epochAngleDeg: 142, orbitColor: "#63b9cf", composition: [{ label: "Water / ice", value: 43, color: "#6ec2d8" }, { label: "Silicates", value: 39, color: "#b88e72" }, { label: "Iron-nickel core", value: 18, color: "#a7aaad" }], atmosphere: "Nitrogen, water vapour and trace carbon dioxide candidate", state: "Temperate ocean candidate · faint ring system", bioScore: 64, bioPrediction: "Persistent oceans, moderate irradiation and chemical gradients could support microbial or marine ecosystems; no biosignature has been observed." },
@@ -238,7 +238,7 @@ export async function ensureUniverseSeeded() {
       return { ...planetData, systemId: item.system.id, displayName: null, compositionJson: JSON.stringify(composition) };
     })).onConflictDoNothing();
     if (item.system.id === "SYS-LC-2026") {
-      await db.update(starSystems).set({ designation: item.system.designation }).where(eq(starSystems.id, item.system.id));
+      await db.update(starSystems).set({ designation: item.system.designation, starRadius: item.system.starRadius }).where(eq(starSystems.id, item.system.id));
       for (const planet of item.planets) {
         await db.update(planets).set({ code: planet.code }).where(eq(planets.id, planet.id));
       }
@@ -304,7 +304,12 @@ function publicPlanet(planet: HydratedPlanet) {
         : giant || subNeptune
           ? "Creative analogue: buoyant balloon-like floaters, aerial filter-feeders or microbial cloud colonies could occupy a narrow atmospheric layer; there is no observational evidence for them."
           : "No complex morphology is favoured. If life existed, the least speculative form would be dormant subsurface microbes rather than animal-like organisms."
-  return { ...planet, type, atmosphere, state, bioPrediction, lifeSpeculation, composition: planet.composition.map((item) => ({ ...item, label: compositionLabels[item.label] ?? (/^[\x00-\x7F]*$/.test(item.label) ? item.label : "Estimated material") })) };
+  // Keep specific English descriptions (e.g. the faint rings of Lily c).
+  // Generic translated categories are only for models without English copy.
+  const english = (value:string, fallback:string) => value?.trim() && !/[\u3400-\u9fff]/u.test(value) ? value : fallback;
+  return { ...planet, type:english(planet.type,type), atmosphere:english(planet.atmosphere,atmosphere),
+    state:english(planet.state,state), bioPrediction:english(planet.bioPrediction,bioPrediction),
+    lifeSpeculation, composition: planet.composition.map((item) => ({ ...item, label: compositionLabels[item.label] ?? (/^[\x00-\x7F]*$/.test(item.label) ? item.label : "Estimated material") })) };
 }
 
 function publicSystem(system: HydratedSystem) {

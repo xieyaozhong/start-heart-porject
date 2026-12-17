@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import LilySystemExperience from "./LilySystemExperience";
 import styles from "./lily.module.css";
 
+        <p>Texture studies adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 export const metadata: Metadata = {
   title: "Lilium Aeternum — For Lily Chen | NOCTUA",
   description: "A private Archivist Edition celestial dedication from Xie Yao Zhong to Lily Chen.",
@@ -30,7 +32,8 @@ export default function LilyChenGiftPage() {
       </header>
 
       <section className={styles.hero}>
-        <Image className={styles.heroImage} src="/gifts/lily-chen/lilium-aeternum-artist-impression.jpg" alt="Artist’s impression of the model-derived Lilium Aeternum celestial system" fill priority sizes="100vw" />
+        <Image unoptimized className={styles.heroImage} src="/gifts/lily-chen/lilium-aeternum-artist-impression.jpg" alt="Artist’s impression shown behind the interactive Lilium Aeternum model" fill priority sizes="100vw" />
+        <LilySystemExperience />
         <div className={styles.heroVeil} />
         <div className={styles.heroContent}>
           <p>ONE LIFE · ONE CELESTIAL DEDICATION</p>
@@ -39,7 +42,7 @@ export default function LilyChenGiftPage() {
           <blockquote>“May every orbit remind you that the most meaningful journeys always find their way back to what matters.”</blockquote>
           <span>A birthday dedication from Xie Yao Zhong</span>
           <div className={styles.heroActions}>
-            <Link className={styles.primaryAction} href="/?registry=NOCTUA-LILY-0724">Open the live private system</Link>
+            <Link className={styles.primaryAction} href="/?registry=NOCTUA-LILY-0724">Open the complete holder archive</Link>
             <a className={styles.secondaryAction} href="/gifts/lily-chen/Lily_Chen_Archivist_Portfolio.pdf" download>Download the complete portfolio</a>
           </div>
         </div>
@@ -63,7 +66,7 @@ export default function LilyChenGiftPage() {
 
       <section className={styles.systemSection}>
         <div className={styles.systemImageWrap}>
-          <Image className={styles.systemImage} src="/gifts/lily-chen/lilium-aeternum-artist-impression.jpg" alt="Generated astronomical artwork for Lilium Aeternum" fill sizes="(max-width: 800px) 100vw, 55vw" />
+          <Image unoptimized className={styles.systemImage} src="/gifts/lily-chen/lilium-aeternum-artist-impression.jpg" alt="Generated astronomical artwork for Lilium Aeternum" fill sizes="(max-width: 800px) 100vw, 55vw" />
           <span>ARTIST’S IMPRESSION · NOT TELESCOPE IMAGERY</span>
         </div>
         <div className={styles.systemData}>

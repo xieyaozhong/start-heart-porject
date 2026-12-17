@@ -585,7 +585,7 @@ def page_06(c: canvas.Canvas) -> None:
     y = star_y - 35 * mm
     metrics = [
         ("MASS", "1.11 M_sun"),
-        ("RADIUS", "1.18 R_sun"),
+        ("RADIUS", "1.12 R_sun"),
         ("TEMPERATURE", "6,260 K"),
         ("LUMINOSITY", "1.72 L_sun"),
         ("MODEL AGE", "3.2 billion years"),
