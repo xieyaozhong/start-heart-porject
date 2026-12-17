@@ -2,6 +2,7 @@
 
 import { planetProfile } from "./worldProfile";
 import { worldBuilder } from "./planetMaterial";
+import { atlasPath } from "./deployment";
 import { eccentricityFor, orbitalPhase } from "./ephemeris";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
@@ -442,7 +443,7 @@ export default function CelestialExplorer3D({ system, initialPlanetId, ownerLabe
     manager.onLoad=()=>{pending=false};
     manager.onError=fallback;
     renderer.debug.onShaderError=fallback;
-    const photosphere=view==="planet"?null:new THREE.TextureLoader(manager).load("/atlas/sun.jpg");
+    const photosphere=view==="planet"?null:new THREE.TextureLoader(manager).load(atlasPath+"sun.jpg");
     const worlds=worldBuilder(view==="planet",lowPower,binarySystem||tripleSystem,tripleSystem,manager);
     const timeout=window.setTimeout(()=>{if(pending)fallback()},15000);
 
@@ -747,7 +748,7 @@ export default function CelestialExplorer3D({ system, initialPlanetId, ownerLabe
       <div className="explorer-webgl">
         <div className="sky-mount" style={{visibility:webglError?"hidden":"visible"}} ref={mountRef} />
         {webglError && <div className="static-world">
-          <img src={view==="star"?"/atlas/sun-mini.webp":"/atlas/"+planetProfile(selected).kind+"-preview.webp"} alt={view==="star" ? "Stellar illustration" : selected.code+" surface illustration"}/>
+          <img src={atlasPath+(view==="star"?"sun-mini.webp":planetProfile(selected).kind+"-preview.webp")} alt={view==="star" ? "Stellar illustration" : selected.code+" surface illustration"}/>
           <span>Static preview · 3D unavailable</span>
         </div>}
         {modelReady && !webglError && <div className="model-zoom">
@@ -787,7 +788,7 @@ export default function CelestialExplorer3D({ system, initialPlanetId, ownerLabe
         {registryCode && <code className="explorer-registry">PRIVATE SYSTEM REGISTRY {registryCode}</code>}
       </aside>
 
-      {view !== "star" && <div ref={list} className="explorer-planet-list" role="group" aria-label="Select a candidate planet">{system.planets.map((planet) => <button key={planet.id} type="button" className={selected.id === planet.id ? "active" : ""} aria-pressed={selected.id === planet.id} aria-controls={selectionPanelId} aria-label={`Show information for ${planet.code}`} onClick={() => {setSelectedId(planet.id);if(embedded)setView("planet");}}><i className="world-icon" style={{backgroundImage:`url(/atlas/${planetProfile(planet).kind}-preview.webp)`}}/><span><b>{planet.displayName ?? planet.code}</b><small>{planet.id}</small></span></button>)}</div>}
+      {view !== "star" && <div ref={list} className="explorer-planet-list" role="group" aria-label="Select a candidate planet">{system.planets.map((planet) => <button key={planet.id} type="button" className={selected.id === planet.id ? "active" : ""} aria-pressed={selected.id === planet.id} aria-controls={selectionPanelId} aria-label={`Show information for ${planet.code}`} onClick={() => {setSelectedId(planet.id);if(embedded)setView("planet");}}><i className="world-icon" style={{backgroundImage:`url(${atlasPath}${planetProfile(planet).kind}-preview.webp)`}}/><span><b>{planet.displayName ?? planet.code}</b><small>{planet.id}</small></span></button>)}</div>}
 
       <div className="explorer-controls">
         <div hidden={webglError}><span>DRAG TO ROTATE</span><span>SCROLL / PINCH TO ZOOM</span><span>{view === "system" ? "SELECT A PLANET" : "FREE OBSERVATION"}</span></div>

@@ -61,7 +61,7 @@ test("publishes a directory of official global astronomy organizations", async (
     readFile(new URL("../app/resources/page.tsx", import.meta.url), "utf8"),
     readFile(new URL("../app/globals.css", import.meta.url), "utf8"),
   ]);
-  assert.match(page, /href="\/resources"/);
+  assert.ok(page.includes('href={pagesBase ? pagesBase+"/resources/" : "/resources"}'));
   assert.match(resources, /NASA/);
   assert.match(resources, /https:\/\/science\.nasa\.gov\/universe\//);
   assert.match(resources, /https:\/\/www\.iau\.org\//);

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { atlasPath } from "./deployment";
 import type { ExplorerPlanet } from "./CelestialExplorer3D";
 import { planetProfile, type WorldKind } from "./worldProfile";
 
@@ -156,7 +157,7 @@ export function worldBuilder(close:boolean, compact:boolean, companions:boolean,
   const texture=(file:string)=>{
     let tex=pool.get(file);
     if(!tex) {
-      tex=loader.load("/atlas/"+file);
+      tex=loader.load(atlasPath+file);
       tex.wrapS=file==="saturn_ring_alpha.png" ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
       tex.anisotropy=close ? 4 : 1;
       pool.set(file,tex);

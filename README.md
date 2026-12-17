@@ -2,6 +2,14 @@
 
 NOCTUA 是可獨立運作的候選星系推演、發布與私人紀念登錄平台。網站不會呼叫 GPT、OpenAI API 或其他生成式 AI 服務，也不需要 ChatGPT 帳號。
 
+## GitHub Pages 天體展示版
+
+[互動星圖](https://xieyaozhong.github.io/start-heart-porject/) · [Lily 星系](https://xieyaozhong.github.io/start-heart-porject/gift/lily-chen/) · [完整網站](https://noctua-celestial-lab.yao1230.chatgpt.site/)
+
+推送到 `main` 或手動執行 Actions 的 **Publish NOCTUA atlas** 會重新擷取公開模型快照並發布。星體位置在瀏覽器中依時間計算。GitHub Pages 僅展示公開的互動模型、示意故事與天文機構目錄，不處理個資、登入或交易。持有者、金流、管理及排程功能仍由完整網站提供。
+
+在 Node.js 24 執行 `npm ci`、`npm run build:pages`，再以 `out/` 作為靜態伺服器根目錄，開啟 `/start-heart-porject/`。建置時須能連到完整網站的公開星系列表。
+
 ## 公開前台
 
 - 太陽系尺度的互動式星系視野

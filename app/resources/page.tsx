@@ -1,4 +1,5 @@
 import SiteHeader from "../components/SiteHeader";
+import {pagesBase} from "../components/deployment";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -90,7 +91,7 @@ export default function ResourcesPage() {
 
       <aside className="authority-note"><b>SOURCE POLICY</b><p>This directory includes government space agencies, national astronomy institutes, intergovernmental observatories and the official IAU destination. Each external organisation maintains its own content and services.</p></aside>
 
-      <footer><div className="brand"><span className="brand-sigil small">N</span><span><b>NOCTUA</b><small>GLOBAL ASTRONOMY DIRECTORY</small></span></div><p>Model-derived outputs and authoritative science sources are presented separately, keeping research hypotheses distinct from confirmed institutional data.</p><div className="footer-links"><a href="/">Return to the lab</a><a href="/guide">How it works</a></div></footer>
+      <footer><div className="brand"><span className="brand-sigil small">N</span><span><b>NOCTUA</b><small>GLOBAL ASTRONOMY DIRECTORY</small></span></div><p>Model-derived outputs and authoritative science sources are presented separately, keeping research hypotheses distinct from confirmed institutional data.</p><div className="footer-links"><a href={pagesBase+"/"}>Return to the lab</a>{!pagesBase && <a href="/guide">How it works</a>}</div></footer>
     </main>
   );
 }

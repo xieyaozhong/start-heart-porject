@@ -1,10 +1,11 @@
 "use client";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { globeNames, project, startingLongitude } from "./globe";
+import { atlasPath } from "./deployment";
 
 async function readTexture(file: string) {
   const image = new Image();
-  image.src = "/atlas/"+file+".jpg";
+  image.src = atlasPath+file+".jpg";
   await image.decode();
   const surface = document.createElement("canvas");
   surface.width = 2048;
@@ -108,7 +109,7 @@ export default function SolarGlobe({id, name, onMoon}: {id:string; name:string; 
       <div className="globe-disc">
         {id==="saturn" && <i className="saturn-rings"/>}
         <canvas ref={canvas} aria-label={name+" surface model. Use left and right keys to rotate, up and down to change latitude."} tabIndex={0}
-          style={{backgroundImage:"url(/atlas/"+(earth?"first-light":id+"-mini")+".webp)"}}
+          style={{backgroundImage:"url("+atlasPath+(earth?"first-light":id+"-mini")+".webp)"}}
           onPointerDown={e=>{if(!e.isPrimary || e.button!==0)return;
             e.currentTarget.setPointerCapture(e.pointerId);
             motion.current.lastX=e.clientX;

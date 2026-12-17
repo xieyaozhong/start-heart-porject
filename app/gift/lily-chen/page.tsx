@@ -4,7 +4,6 @@ import Link from "next/link";
 import LilySystemExperience from "./LilySystemExperience";
 import styles from "./lily.module.css";
 
-        <p>Texture studies adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
 export const metadata: Metadata = {
   title: "Lilium Aeternum — For Lily Chen | NOCTUA",
   description: "A private Archivist Edition celestial dedication from Xie Yao Zhong to Lily Chen.",
@@ -111,6 +110,7 @@ export default function LilyChenGiftPage() {
 
       <footer className={styles.footer}>
         <div className={styles.brand}><span>N</span><div><b>NOCTUA</b><small>Celestial Research Lab</small></div></div>
+        <p>Texture studies adapted from <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
         <p>Prepared exclusively for Lily Chen · NOCTUA-LILY-0724</p>
         <Link href="/">Return to NOCTUA</Link>
       </footer>
