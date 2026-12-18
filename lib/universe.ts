@@ -1,7 +1,7 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { inferenceRuns, namingOrders, namingPackages, planets, researchUpdates, starSystems, systemSettings } from "@/db/schema";
-import { getPaymentPublicInfo } from "@/lib/ecpay";
+import { paypalInfo } from "@/lib/paypal";
 import { USD_PRICING_RATE_TWD, usdFromTwd } from "@/lib/pricing";
 
 export type Composition = { label: string; value: number; color: string };
@@ -344,7 +344,7 @@ export async function getPublicUniverse() {
   const db = getDb();
   const systems = await db.select().from(starSystems).where(eq(starSystems.status, "published")).orderBy(desc(starSystems.publishedAt));
   const packages = await db.select().from(namingPackages).where(eq(namingPackages.active, true)).orderBy(asc(namingPackages.sortOrder));
-  return { systems: (await hydrateSystems(systems)).map(publicSystem), packages: packages.map(publicPackage), registryShowcase };
+  return { systems: (await hydrateSystems(systems)).map(publicSystem), packages: packages.map(publicPackage), registryShowcase, payment: paypalInfo() };
 }
 
 function planetProfile(semiMajorAu: number, massEarth: number, starLuminosity: number) {
@@ -408,7 +408,7 @@ export async function getAdminDashboard() {
     db.select().from(systemSettings),
     db.select().from(researchUpdates).orderBy(desc(researchUpdates.publishedAt)).limit(40),
   ]);
-  return { systems: await hydrateSystems(systems), packages: packages.map((item) => ({ ...item, priceUsd: usdFromTwd(item.priceTwd), features: parseJson<string[]>(item.featuresJson, []) })), orders: orders.map((item) => ({ ...item, amountUsd: usdFromTwd(item.amountTwd) })), runs, updates, settings: Object.fromEntries(settings.map((item) => [item.key, item.value])), payment: getPaymentPublicInfo() };
+  return { systems: await hydrateSystems(systems), packages: packages.map((item) => ({ ...item, priceUsd: usdFromTwd(item.priceTwd), features: parseJson<string[]>(item.featuresJson, []) })), orders: orders.map((item) => ({ ...item, paymentToken: undefined, paypalSlot: undefined, amountUsd: item.amountUsdCents ? item.amountUsdCents/100 : usdFromTwd(item.amountTwd) })), runs, updates, settings: Object.fromEntries(settings.map((item) => [item.key, item.value])), payment: paypalInfo() };
 }
 
 export async function publishResearchUpdate(payload: { systemId: string; title: string; summary: string; observingNote: string; symbolicMeaning: string }) {
@@ -451,6 +451,7 @@ export async function approveOrder(id: string) {
   const db = getDb();
   const [order] = await db.select().from(namingOrders).where(eq(namingOrders.id, id));
   if (!order) throw new Error("找不到訂單");
+  if (order.paymentProvider === "paypal") throw new Error("PayPal 訂單須由金流驗證，無法人工核發。");
   const registryCode = order.registryCode ?? `NOR-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
   await db.update(namingOrders).set({ status: "confirmed", registryCode, confirmedAt: new Date().toISOString() }).where(eq(namingOrders.id, id));
   return registryCode;

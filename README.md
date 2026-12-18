@@ -26,7 +26,16 @@ NOCTUA 是可獨立運作的候選星系推演、發布與私人紀念登錄平�
 - 審核、發布或撤下候選星系
 - 設定每日、每週或每月排程，以及是否自動發布
 - 建立、啟用或停用命名方案
-- 確認訂單並核發唯一登錄編號
+- PayPal 訂單由伺服器核對後自動核發；舊版訂單保留原有流程
+
+## PayPal USD 結帳
+
+僅在正式後端設定，不要把憑證提交至儲存庫或放入 GitHub Pages。先使用 PayPal Developer 的 Sandbox REST App 與測試買家，驗證授權、取消、重試及通知，再換成同一商家 Live REST App 的整組設定。每個環境都要建立自己的 webhook。
+
+- 通知網址：`https://noctua-celestial-lab.yao1230.chatgpt.site/api/payments/paypal/webhook`
+- 事件：`CHECKOUT.ORDER.APPROVED`、`PAYMENT.CAPTURE.COMPLETED`、`PAYMENT.CAPTURE.PENDING`、`PAYMENT.CAPTURE.DENIED`、`PAYMENT.CAPTURE.REFUNDED`、`PAYMENT.CAPTURE.REVERSED`（如提供 DECLINED 事件也可訂閱）。
+- 後端密鑰：`PAYPAL_CLIENT_ID`、`PAYPAL_CLIENT_SECRET`、`PAYPAL_WEBHOOK_ID`。設定 `PAYPAL_MODE=sandbox` 或 `live` 並重新部署。缺值時停止新訂單；已設定僅代表組態齊全，不代表已成功收款。
+- 方案金額以美元美分保存，舊台幣欄位僅用於相容舊目錄，不會送往 PayPal。測試交易不會發行正式編號。未完成授權的保留名額可於取消後或六小時後重新申請。待確認或退款請先在商家後台核對，不應要求買家重複付款。
 
 ## 排程
 

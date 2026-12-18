@@ -426,7 +426,7 @@ test("integrates signed ECPay checkout and verified payment callbacks", async ()
     readFile(new URL("../drizzle/0002_chemical_network.sql", import.meta.url), "utf8"),
     readFile(new URL("../app/payment/result/page.tsx", import.meta.url), "utf8"),
   ]);
-  assert.match(page, /<b>ECPay<\/b>/);
+  assert.match(page, /<b>PayPal<\/b>/);
   assert.match(page, /window\.location\.assign\(data\.checkoutUrl\)/);
   assert.doesNotMatch(page, /name="card|credit card number|security code/i);
   assert.match(orderRoute, /paymentTradeNo/);

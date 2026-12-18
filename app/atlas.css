@@ -84,6 +84,10 @@
 .public-site .package-card>div i {font-size:.76rem}
 .public-site .package-card p,.public-site .package-card ul,.public-site .package-card li {font-size:1rem;line-height:1.7;color:#afc0d4}
 .public-site .package-card ul {margin:18px 0 24px}
+.public-site .package-card>button:disabled {cursor:not-allowed;background:#121c2a;color:#acc0d4;border-color:#35465b}
+.public-site .registry-copy p.checkout-note {color:#e6cd9f;font-size:1rem;line-height:1.55;margin:18px 0 0}
+.public-site .gift-order-modal :is(.form-error,.payment-terms,.secure-payment small){font-size:.9rem;line-height:1.5}
+.public-site .gift-order-modal .form-error{margin:12px 0;color:#ffc1b1}
 .public-site .package-card>button,.public-site .registry-copy :is(button,a),.public-site .order-modal label,.public-site .owner-modal label,.public-site .modal-shell :is(button,small,p,code,b,span,label){font-size:.88rem;line-height:1.5}
 .public-site .modal-shell :is(input,textarea){font-size:1rem}
 .public-site .owner-modal.active {overflow:auto}

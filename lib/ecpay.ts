@@ -125,7 +125,7 @@ export async function processEcpayCallback(form: FormData) {
 
   const db = getDb();
   const [order] = await db.select().from(namingOrders).where(eq(namingOrders.paymentTradeNo, values.MerchantTradeNo ?? ""));
-  if (!order) return { ok: false, message: "Payment order not found." };
+  if (!order || order.paymentProvider !== "ecpay") return { ok: false, message: "Payment order not found." };
   const amountMatches = Number(values.TradeAmt) === order.amountTwd;
   const gatewaySuccess = values.RtnCode === "1" && amountMatches;
   const simulated = config.mode === "test" || values.SimulatePaid === "1";
@@ -160,7 +160,7 @@ export async function processEcpayCallback(form: FormData) {
 export async function getPaymentOrderStatus(orderId: string, token: string) {
   const db = getDb();
   const [order] = await db.select().from(namingOrders).where(eq(namingOrders.id, orderId));
-  if (!order || !token || order.paymentToken !== token) return null;
+  if (!order || order.paymentProvider !== "ecpay" || !token || order.paymentToken !== token) return null;
   return {
     id: order.id,
     desiredName: order.desiredName,

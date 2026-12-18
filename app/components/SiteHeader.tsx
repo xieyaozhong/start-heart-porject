@@ -38,7 +38,7 @@ export default function SiteHeader({onHolder, current="home"}: {onHolder?:()=>vo
         <div hidden={!more && !open}>{link("registry-archive",pagesBase?"Illustrated Worlds":"Registry Archive")}{!pagesBase && <a aria-current={current==="guide"?"page":undefined} href="/guide">How It Works</a>}<a aria-current={current==="resources"?"page":undefined} href={pagesBase?pagesBase+"/resources/":"/resources"}>Institutions</a></div>
       </div>
     </nav>
-    {pagesBase ? <a className="atlas-access" href={labUrl}>Full site</a> : onHolder ? <button className="atlas-access" onClick={()=>{setOpen(false);setMore(false);onHolder();}}><Icon name="key"/>Holder Access</button> : <a className="atlas-access" href="/?holder=open"><Icon name="key"/>Holder Access</a>}
+    {pagesBase ? <a className="atlas-access" href={labUrl+"/#registry"}>Plans · USD</a> : onHolder ? <button className="atlas-access" onClick={()=>{setOpen(false);setMore(false);onHolder();}}><Icon name="key"/>Holder Access</button> : <a className="atlas-access" href="/?holder=open"><Icon name="key"/>Holder Access</a>}
     <button className="nav-toggle" onClick={()=>{setOpen(!open);setMore(false);}} aria-label="Navigation" aria-controls="atlas-menu" aria-expanded={open}><Icon name={open?"close":"menu"}/></button>
   </header>;
 }

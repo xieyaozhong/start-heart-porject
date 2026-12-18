@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const token = url.searchParams.get("token") ?? "";
     const db = getDb();
     const [order] = await db.select().from(namingOrders).where(and(eq(namingOrders.id, orderId), eq(namingOrders.paymentToken, token)));
-    if (!order) return new Response("Payment order not found.", { status: 404 });
+    if (!order || order.paymentProvider !== "ecpay") return new Response("Payment order not found.", { status: 404 });
     if (order.status === "confirmed") return Response.redirect(`${url.origin}/payment/result?order=${encodeURIComponent(order.id)}&token=${encodeURIComponent(token)}`, 303);
 
     const checkout = await buildEcpayCheckout(order, url.origin);

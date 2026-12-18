@@ -25,7 +25,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - run: node --test tests/rendered-html.test.mjs
+      - run: node --test tests/rendered-html.test.mjs tests/paypal.test.mjs
       - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v5
         with:

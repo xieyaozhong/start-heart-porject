@@ -91,6 +91,8 @@ export const namingOrders = sqliteTable("naming_orders", {
   email: text("email").notNull(),
   packageName: text("package_name").notNull(),
   amountTwd: integer("amount_twd").notNull(),
+  amountUsdCents: integer("amount_usd_cents"),
+  paypalSlot: text("paypal_slot").unique(),
   status: text("status").notNull().default("pending"),
   registryCode: text("registry_code"),
   animationTheme: text("animation_theme").default("amber"),
